@@ -1,3 +1,5 @@
+package hotel.management;
+
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
@@ -13,13 +15,15 @@ public class calendar {
     static JLabel labelMonth, labelYear;
     static JButton buttonNext, buttonPrevious;
     static JComboBox<String> comboMonth;
-    static JComboBox<Integer> comboYear;
+    static JComboBox<String> comboYear;
     static Container pane;
     static JScrollPane scrollPane;
     static JPanel panelCalendar;
     static int currentMonth, currentYear;
     static int realDay, realMonth, realYear;
     static int numDays, startOfMonth;
+    static int getNumDaysInMonth; 
+
 
     public calendar() {
         Calendar_func();
@@ -105,8 +109,8 @@ public class calendar {
             comboMonth.addItem(new DateFormatSymbols( Locale.ENGLISH ).getMonths()[i]);
         }
 
-        for (int i = realYear - 100; i <= realYear + 100; i++) {
-            comboYear.addItem(i);
+        for (int i = realYear - 10; i <= realYear + 10; i++) {
+            comboYear.addItem(String.valueOf(i));
         }
 
         comboMonth.setSelectedItem(new DateFormatSymbols().getMonths()[realMonth]);

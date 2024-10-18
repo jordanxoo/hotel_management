@@ -1,0 +1,192 @@
+package hotel.management;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class DisplayScreen {
+
+    private List<Worker> workers;
+
+    public DisplayScreen() {
+        workers = loadWorkers("workers.txt");
+        showLoginScreen();
+    }
+
+    private List<Worker> loadWorkers(String fileName) {
+        List<Worker> workerList = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(" ");
+                if (parts.length == 5) {
+                    String firstName = parts[0];
+                    String lastName = parts[1];
+                    int age = Integer.parseInt(parts[2]);
+                    int workerId = Integer.parseInt(parts[3]);
+                    String password = parts[4];
+
+                    Worker worker = new Worker(firstName, lastName, age, password, workerId);
+                    workerList.add(worker);
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return workerList;
+    }
+
+    private void showLoginScreen() {
+        JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(700, 500);
+        frame.setLayout(new BorderLayout());
+
+        JPanel backgroundPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                ImageIcon imageIcon = new ImageIcon("hotel_login.jpg");
+                Image image = imageIcon.getImage();
+                g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+        backgroundPanel.setLayout(new GridBagLayout());
+
+        Font labelFont = new Font("Arial", Font.BOLD, 20);
+        Font inputFont = new Font("Arial", Font.PLAIN, 18);
+
+        JLabel idLabel = new JLabel("Worker ID:");
+        idLabel.setFont(labelFont);
+        idLabel.setForeground(Color.WHITE);
+
+        JTextField idField = new JTextField(15);
+        idField.setFont(inputFont);
+        idField.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        idField.setBackground(new Color(240, 240, 240));
+
+        JLabel passwordLabel = new JLabel("Password:");
+        passwordLabel.setFont(labelFont);
+        passwordLabel.setForeground(Color.WHITE);
+
+        JPasswordField passwordField = new JPasswordField(15);
+        passwordField.setFont(inputFont);
+        passwordField.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        passwordField.setBackground(new Color(240, 240, 240));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.EAST;
+        backgroundPanel.add(idLabel, gbc);
+
+        gbc.gridx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        backgroundPanel.add(idField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.anchor = GridBagConstraints.EAST;
+        backgroundPanel.add(passwordLabel, gbc);
+
+        gbc.gridx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        backgroundPanel.add(passwordField, gbc);
+
+        JButton loginButton = new JButton("Login");
+        loginButton.setFont(new Font("Arial", Font.BOLD, 18));
+        loginButton.setBackground(new Color(51, 153, 255));
+        loginButton.setForeground(Color.WHITE);
+        loginButton.setFocusPainted(false);
+        loginButton.setPreferredSize(new Dimension(150, 40));
+
+        loginButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                loginButton.setBackground(new Color(30, 130, 230));
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                loginButton.setBackground(new Color(51, 153, 255));
+            }
+        });
+
+        gbc.gridx = 1;
+        gbc.gridy = 2;
+        gbc.anchor = GridBagConstraints.CENTER;
+        backgroundPanel.add(loginButton, gbc);
+
+        JLabel messageLabel = new JLabel();
+        messageLabel.setForeground(Color.RED);
+        gbc.gridx = 1;
+        gbc.gridy = 3;
+        backgroundPanel.add(messageLabel, gbc);
+
+        frame.add(backgroundPanel, BorderLayout.CENTER);
+        frame.setVisible(true);
+
+        loginButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String idInput = idField.getText().trim();
+                String passwordInput = new String(passwordField.getPassword()).trim();
+                Worker validWorker = validateCredentials(idInput, passwordInput);
+
+                if (validWorker != null) {
+                    frame.dispose();
+                    showWelcomeScreen(validWorker);
+                } else {
+                    messageLabel.setText("Invalid ID/Password");
+                    idField.setText("");
+                    passwordField.setText("");
+                }
+            }
+        });
+    }
+
+    private Worker validateCredentials(String idInput, String passwordInput) {
+        try {
+            int workerID = Integer.parseInt(idInput);
+            for (Worker worker : workers) {
+                if (worker.getWorkerID() == workerID && worker.getPassword().equals(passwordInput)) {
+                    return worker;
+                }
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return null;
+    }
+
+    private void showWelcomeScreen(Worker worker) {
+        JFrame welcomeFrame = new JFrame("Welcome to Hotel Management!");
+        welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        welcomeFrame.setSize(600, 400);
+
+        JLabel welcomeLabel = new JLabel("Welcome, " + worker.getFirstName() + " " + worker.getLastName(), SwingConstants.CENTER);
+        welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24));
+        welcomeFrame.add(welcomeLabel, BorderLayout.NORTH);
+
+        JPanel actionPanel = new JPanel();
+        actionPanel.setLayout(new FlowLayout());
+        JButton manageButton = new JButton("Manage Hotel");
+        actionPanel.add(manageButton);
+
+        welcomeFrame.add(actionPanel, BorderLayout.CENTER);
+        welcomeFrame.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                new DisplayScreen();
+            }
+        });
+    }
+}
