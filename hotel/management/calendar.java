@@ -113,8 +113,8 @@ public class calendar {
             comboYear.addItem(String.valueOf(i));
         }
 
-        comboMonth.setSelectedItem(new DateFormatSymbols().getMonths()[realMonth]);
-        comboYear.setSelectedItem(realYear);
+        comboMonth.setSelectedIndex(realMonth);
+        comboYear.setSelectedItem(String.valueOf(realYear));
 
         refreshCalendar(realMonth, realYear);
 
