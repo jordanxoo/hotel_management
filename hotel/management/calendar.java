@@ -113,8 +113,8 @@ public class calendar {
             comboYear.addItem(String.valueOf(i));
         }
 
-        comboMonth.setSelectedItem(new DateFormatSymbols().getMonths()[realMonth]);
-        comboYear.setSelectedItem(realYear);
+        comboMonth.setSelectedIndex(realMonth);
+        comboYear.setSelectedItem(String.valueOf(realYear));
 
         refreshCalendar(realMonth, realYear);
 
@@ -128,7 +128,7 @@ public class calendar {
                     currentMonth -= 1;
                 }
                 comboMonth.setSelectedIndex(currentMonth);
-                comboYear.setSelectedItem(currentYear);
+                comboYear.setSelectedItem(String.valueOf(currentYear));
                 refreshCalendar(currentMonth, currentYear);
             }
         });
@@ -142,7 +142,7 @@ public class calendar {
                     currentMonth += 1;
                 }
                 comboMonth.setSelectedIndex(currentMonth);
-                comboYear.setSelectedItem(currentYear);
+                comboYear.setSelectedItem(String.valueOf(currentYear));
                 refreshCalendar(currentMonth, currentYear);
             }
         });
@@ -157,7 +157,7 @@ public class calendar {
 
         comboYear.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                currentYear = (int) comboYear.getSelectedItem();
+                currentYear = Integer.parseInt((String) Objects.requireNonNull(comboYear.getSelectedItem()));
                 refreshCalendar(currentMonth, currentYear);
             }
         });
