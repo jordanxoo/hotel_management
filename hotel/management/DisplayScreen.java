@@ -46,6 +46,7 @@ public class DisplayScreen {
         JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(700, 500);
+        frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
 
         JPanel backgroundPanel = new JPanel() {
@@ -62,7 +63,7 @@ public class DisplayScreen {
         Font labelFont = new Font("Arial", Font.BOLD, 20);
         Font inputFont = new Font("Arial", Font.PLAIN, 18);
 
-        JLabel idLabel = new JLabel("Worker ID:");
+        JLabel idLabel = new JLabel("ID:");
         idLabel.setFont(labelFont);
         idLabel.setForeground(Color.WHITE);
 
@@ -168,6 +169,7 @@ public class DisplayScreen {
         JFrame welcomeFrame = new JFrame("Welcome to Hotel Management!");
         welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         welcomeFrame.setSize(600, 400);
+        welcomeFrame.setLocationRelativeTo(null);
 
         JLabel welcomeLabel = new JLabel("Welcome, " + worker.getFirstName() + " " + worker.getLastName(), SwingConstants.CENTER);
         welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24));
@@ -175,11 +177,21 @@ public class DisplayScreen {
 
         JPanel actionPanel = new JPanel();
         actionPanel.setLayout(new FlowLayout());
+
         JButton manageButton = new JButton("Manage Hotel");
+        JButton calendarButton = new JButton("Open Calendar");
         actionPanel.add(manageButton);
+        actionPanel.add(calendarButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
+
+        calendarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new CalendarScreen();
+            }
+        });
     }
 
     public static void main(String[] args) {

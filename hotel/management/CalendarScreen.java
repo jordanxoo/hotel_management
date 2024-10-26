@@ -7,7 +7,7 @@ import java.awt.event.*;
 import java.text.DateFormatSymbols;
 import java.util.*;
 
-public class calendar {
+public class CalendarScreen {
 
     static JFrame frameMain;
     static JTable tableCalendar;
@@ -22,10 +22,8 @@ public class calendar {
     static int currentMonth, currentYear;
     static int realDay, realMonth, realYear;
     static int numDays, startOfMonth;
-    static int getNumDaysInMonth; 
 
-
-    public calendar() {
+    public CalendarScreen() {
         Calendar_func();
     }
 
@@ -37,13 +35,10 @@ public class calendar {
         }
 
         frameMain = new JFrame("Calendar");
-
         frameMain.setSize(400, 400);
-
         pane = frameMain.getContentPane();
         pane.setLayout(null);
-
-        frameMain.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frameMain.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         labelMonth = new JLabel("Month");
         labelYear = new JLabel("Year");
@@ -67,7 +62,6 @@ public class calendar {
         panelCalendar = new JPanel(null);
         panelCalendar.setBorder(BorderFactory.createTitledBorder("Calendar"));
 
-        // Set bounds for components
         labelMonth.setBounds(10, 10, 80, 20);
         comboMonth.setBounds(100, 10, 100, 20);
         labelYear.setBounds(220, 10, 80, 20);
@@ -76,7 +70,6 @@ public class calendar {
         buttonNext.setBounds(280, 330, 100, 30);
         scrollPane.setBounds(10, 50, 370, 270);
 
-        // Add components to pane
         pane.add(labelMonth);
         pane.add(comboMonth);
         pane.add(labelYear);
@@ -85,7 +78,6 @@ public class calendar {
         pane.add(buttonNext);
         pane.add(scrollPane);
 
-        // Set up the table
         String[] headers = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
         modelCalendar.setColumnIdentifiers(headers);
 
@@ -96,7 +88,6 @@ public class calendar {
         tableCalendar.setRowSelectionAllowed(true);
         tableCalendar.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-
         GregorianCalendar cal = new GregorianCalendar();
         realDay = cal.get(Calendar.DAY_OF_MONTH);
         realMonth = cal.get(Calendar.MONTH);
@@ -104,9 +95,8 @@ public class calendar {
         currentMonth = realMonth;
         currentYear = realYear;
 
-
         for (int i = 0; i < 12; i++) {
-            comboMonth.addItem(new DateFormatSymbols( Locale.ENGLISH ).getMonths()[i]);
+            comboMonth.addItem(new DateFormatSymbols(Locale.ENGLISH).getMonths()[i]);
         }
 
         for (int i = realYear - 10; i <= realYear + 10; i++) {
@@ -117,7 +107,6 @@ public class calendar {
         comboYear.setSelectedItem(String.valueOf(realYear));
 
         refreshCalendar(realMonth, realYear);
-
 
         buttonPrevious.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -147,7 +136,6 @@ public class calendar {
             }
         });
 
-
         comboMonth.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 currentMonth = comboMonth.getSelectedIndex();
@@ -162,29 +150,23 @@ public class calendar {
             }
         });
 
-
         frameMain.setResizable(false);
         frameMain.setVisible(true);
     }
 
     public void refreshCalendar(int month, int year) {
-
-
         modelCalendar.setRowCount(0);
         modelCalendar.setRowCount(6);
-
 
         GregorianCalendar cal = new GregorianCalendar(year, month, 1);
         numDays = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
         startOfMonth = cal.get(Calendar.DAY_OF_WEEK) - 1;
-
 
         for (int i = 1; i <= numDays; i++) {
             int row = (i + startOfMonth - 1) / 7;
             int column = (i + startOfMonth - 1) % 7;
             modelCalendar.setValueAt(i, row, column);
         }
-
 
         tableCalendar.setDefaultRenderer(tableCalendar.getColumnClass(0), new DefaultTableCellRenderer() {
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
@@ -202,6 +184,6 @@ public class calendar {
     }
 
     public static void main(String[] args) {
-        new calendar();
+        new CalendarScreen();
     }
 }
