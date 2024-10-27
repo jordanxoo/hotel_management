@@ -178,10 +178,10 @@ public class DisplayScreen {
         JPanel actionPanel = new JPanel();
         actionPanel.setLayout(new FlowLayout());
 
-        JButton manageButton = new JButton("Manage Hotel");
         JButton calendarButton = new JButton("Open Calendar");
-        actionPanel.add(manageButton);
+        JButton RoomPanelButton = new JButton("Room Panel");
         actionPanel.add(calendarButton);
+        actionPanel.add(RoomPanelButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -190,6 +190,12 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new CalendarScreen();
+            }
+        });
+        RoomPanelButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new RoomPanelScreen();
             }
         });
     }

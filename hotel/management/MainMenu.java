@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-public class MainMenu {
+public class MainMenu extends  JFrame {
 
     public MainMenu() {
         showMainMenu();
@@ -40,14 +40,17 @@ public class MainMenu {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.gridx = 0;
+
         gbc.gridy = 0;
         backgroundPanel.add(adminLoginButton, gbc);
 
         gbc.gridy = 1;
         backgroundPanel.add(normalLoginButton, gbc);
 
+
         frame.add(backgroundPanel);
         frame.setVisible(true);
+
 
         normalLoginButton.addActionListener(new ActionListener() {
             @Override
@@ -56,6 +59,9 @@ public class MainMenu {
                 new DisplayScreen();
             }
         });
+
+
+
     }
 
     public static void main(String[] args) {
