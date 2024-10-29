@@ -44,8 +44,8 @@ public class DisplayScreen {
 
     private void showLoginScreen() {
         JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
-//        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(700, 500);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(1000, 750);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
 
@@ -102,7 +102,7 @@ public class DisplayScreen {
         backgroundPanel.add(passwordField, gbc);
 
         JButton loginButton = new JButton("Login");
-        loginButton.setFont(new Font("Arial", Font.BOLD, 18));
+        loginButton.setFont(new Font("Bodoni MT", Font.BOLD, 18));
         loginButton.setBackground(new Color(51, 153, 255));
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
@@ -172,7 +172,7 @@ public class DisplayScreen {
         welcomeFrame.setLocationRelativeTo(null);
 
         JLabel welcomeLabel = new JLabel("Welcome, " + worker.getFirstName() + " " + worker.getLastName(), SwingConstants.CENTER);
-        welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24));
+        welcomeLabel.setFont(new Font("Bodoni MT", Font.BOLD, 24));
         welcomeFrame.add(welcomeLabel, BorderLayout.NORTH);
 
         JPanel actionPanel = new JPanel();

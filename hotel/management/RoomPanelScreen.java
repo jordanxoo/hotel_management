@@ -10,10 +10,9 @@ public class RoomPanelScreen extends JFrame {
     public RoomPanelScreen() {
         setTitle("Room Panel - Floor " + currentFloor);
         setSize(600, 500);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // Initialize room panel for the first floor
+
         roomPanel = new RoomPanel(currentFloor);
         add(roomPanel, BorderLayout.CENTER);
 
