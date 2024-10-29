@@ -132,7 +132,7 @@ public class DisplayScreen {
         frame.add(backgroundPanel, BorderLayout.CENTER);
         frame.setVisible(true);
 
-        loginButton.addActionListener(new ActionListener() {
+        ActionListener loginAction = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String idInput = idField.getText().trim();
@@ -148,7 +148,11 @@ public class DisplayScreen {
                     passwordField.setText("");
                 }
             }
-        });
+        };
+
+        loginButton.addActionListener(loginAction);
+        idField.addActionListener(loginAction);
+        passwordField.addActionListener(loginAction);
     }
 
     private Worker validateCredentials(String idInput, String passwordInput) {
