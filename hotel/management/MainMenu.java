@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-public class MainMenu extends  JFrame {
+public class MainMenu {
 
     public MainMenu() {
         showMainMenu();
@@ -14,7 +14,8 @@ public class MainMenu extends  JFrame {
     private void showMainMenu() {
         JFrame frame = new JFrame("Hotel Management - Main Menu");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(700, 500);
+        frame.setSize(1200, 800);
+        frame.setLocationRelativeTo(null);
 
         JPanel backgroundPanel = new JPanel() {
             @Override
@@ -34,8 +35,10 @@ public class MainMenu extends  JFrame {
         adminLoginButton.setFont(buttonFont);
         normalLoginButton.setFont(buttonFont);
 
+
         adminLoginButton.setPreferredSize(new Dimension(200, 50));
         normalLoginButton.setPreferredSize(new Dimension(200, 50));
+
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -48,9 +51,9 @@ public class MainMenu extends  JFrame {
         backgroundPanel.add(normalLoginButton, gbc);
 
 
+
         frame.add(backgroundPanel);
         frame.setVisible(true);
-
 
         normalLoginButton.addActionListener(new ActionListener() {
             @Override
@@ -61,10 +64,22 @@ public class MainMenu extends  JFrame {
         });
 
 
-
     }
 
     public static void main(String[] args) {
+        try
+        {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Nimbus Look and Feel not found, using default.");
+        }
+
         SwingUtilities.invokeLater(MainMenu::new);
     }
 }

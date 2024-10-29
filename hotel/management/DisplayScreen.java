@@ -44,7 +44,7 @@ public class DisplayScreen {
 
     private void showLoginScreen() {
         JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(700, 500);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
