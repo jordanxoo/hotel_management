@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DisplayScreen {
-
     private List<Worker> workers;
 
     public DisplayScreen() {
@@ -183,9 +182,11 @@ public class DisplayScreen {
         actionPanel.setLayout(new FlowLayout());
 
         JButton calendarButton = new JButton("Open Calendar");
-        JButton RoomPanelButton = new JButton("Room Panel");
+        JButton roomPanelButton = new JButton("Room Panel");
+        JButton makeReservationButton = new JButton("Make Reservation");
         actionPanel.add(calendarButton);
-        actionPanel.add(RoomPanelButton);
+        actionPanel.add(roomPanelButton);
+        actionPanel.add(makeReservationButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -196,19 +197,33 @@ public class DisplayScreen {
                 new CalendarScreen();
             }
         });
-        RoomPanelButton.addActionListener(new ActionListener() {
+
+        roomPanelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new RoomPanelScreen();
             }
         });
+
+        makeReservationButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                openMakeReservationDialog();
+            }
+        });
+    }
+
+    private void openMakeReservationDialog() {
+        JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", true);
+        reservationDialog.setSize(800, 600);
+        reservationDialog.setLocationRelativeTo(null);
+
+        MakeReservationPanel reservationPanel = new MakeReservationPanel();
+        reservationDialog.add(reservationPanel);
+        reservationDialog.setVisible(true);
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable() {
-            public void run() {
-                new DisplayScreen();
-            }
-        });
+        SwingUtilities.invokeLater(() -> new DisplayScreen());
     }
 }

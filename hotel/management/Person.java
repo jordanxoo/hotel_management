@@ -1,5 +1,7 @@
 package hotel.management;
 
+import java.util.ArrayList;
+
 public class Person {
     private String firstName;
     private String lastName;
@@ -24,7 +26,6 @@ public class Person {
         return age;
     }
 
-
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
@@ -38,3 +39,7 @@ public class Person {
     }
 
 }
+
+
+
+

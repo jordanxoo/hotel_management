@@ -1,26 +1,67 @@
 package hotel.management;
 
-public class Guest extends Person {
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
+public class Guest extends Person {
     private String reservationID;
     private String gender;
-    public Guest(String firstName, String lastName, int age, String reservationID, String gender)
-    {
-        super(firstName,lastName,age);
+    private Date arrivalDate;
+    private Date departureDate;
+    private static final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
+    // Constructor
+    public Guest(String firstName, String lastName, int age, String reservationID, String gender, Date arrivalDate, Date departureDate) {
+        super(firstName, lastName, age);
         this.reservationID = reservationID;
+        this.gender = gender;
+        this.arrivalDate = arrivalDate;
+        this.departureDate = departureDate;
+    }
 
+    // Getter and Setter for reservationID
+    public String getReservationID() {
+        return reservationID;
+    }
+
+    public void setReservationID(String reservationID) {
+        this.reservationID = reservationID;
+    }
+
+    // Getter and Setter for gender
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
         this.gender = gender;
     }
 
-    public String getReservationID() {return reservationID;}
+    // Getter and Setter for arrivalDate
+    public Date getArrivalDate() {
+        return arrivalDate;
+    }
 
-    public String getGender() {return gender;}
+    public void setArrivalDate(Date arrivalDate) {
+        this.arrivalDate = arrivalDate;
+    }
 
-    public void setReservationID(String reservationID) {this.reservationID = reservationID;}
+    // Getter and Setter for departureDate
+    public Date getDepartureDate() {
+        return departureDate;
+    }
 
-    public void setGender(String gender) {this.gender = gender;}
+    public void setDepartureDate(Date departureDate) {
+        this.departureDate = departureDate;
+    }
 
+    // Method to get arrival date as a formatted string
+    public String getArrivalDateString() {
+        return dateFormat.format(arrivalDate);
+    }
 
-
+    // Method to get departure date as a formatted string
+    public String getDepartureDateString() {
+        return dateFormat.format(departureDate);
+    }
 }

@@ -1,4 +1,10 @@
 package hotel.management;
+import java.util.Date;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 
 public abstract class Room {
     protected int roomNumber;
@@ -17,6 +23,7 @@ public abstract class Room {
         return isReserved;
     }
 
+
     public void reserve() {
         isReserved = true;
     }
@@ -27,8 +34,6 @@ public abstract class Room {
 
     public abstract String getDescription();
     public abstract double getPrice();
-
-    // Inner classes for different room types
     public static class StandardRoom extends Room {
         public StandardRoom(int roomNumber) {
             super(roomNumber);
@@ -76,4 +81,27 @@ public abstract class Room {
             return 300.0;
         }
     }
+    public static boolean isAvailable(int roomNumber, Date arrivalDate, Date departureDate) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
+            String line;
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                int fileRoomNumber = Integer.parseInt(parts[0]);
+                Date fileArrival = dateFormat.parse(parts[5]);
+                Date fileDeparture = dateFormat.parse(parts[6]);
+
+                if (fileRoomNumber == roomNumber && (
+                        (arrivalDate.before(fileDeparture) && departureDate.after(fileArrival)) ||
+                                arrivalDate.equals(fileArrival) || departureDate.equals(fileDeparture))) {
+                    return false;
+                }
+            }
+        } catch (IOException | ParseException e) {
+            e.printStackTrace();
+        }
+        return true;
+    }
 }
+
