@@ -6,9 +6,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 public class MakeReservationPanel extends JPanel {
     private JTextField nameField;
@@ -16,6 +19,7 @@ public class MakeReservationPanel extends JPanel {
     private JTextField arrivalDateField;
     private JTextField departureDateField;
     private JTextField ageField;
+    private JTextField peselField;
     private JComboBox<String> genderComboBox;
     private JComboBox<String> roomTypeComboBox;
     private JComboBox<Integer> roomNumberComboBox;
@@ -114,38 +118,52 @@ public class MakeReservationPanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         add(departureDateField, gbc);
 
-        // Row 6 - Room Type
-        JLabel roomTypeLabel = new JLabel("Room Type:");
+        // Row 6 - PESEL Number
+        JLabel peselLabel = new JLabel("PESEL Number:");
         gbc.gridx = 0;
         gbc.gridy = 6;
+        gbc.anchor = GridBagConstraints.EAST;
+        add(peselLabel, gbc);
+
+        peselField = new JTextField(15);
+        gbc.gridx = 1;
+        gbc.gridy = 6;
+        gbc.anchor = GridBagConstraints.WEST;
+        add(peselField, gbc);
+
+        // Row 7 - Room Type
+        JLabel roomTypeLabel = new JLabel("Room Type:");
+        gbc.gridx = 0;
+        gbc.gridy = 7;
         gbc.anchor = GridBagConstraints.EAST;
         add(roomTypeLabel, gbc);
 
         roomTypeComboBox = new JComboBox<>(new String[]{"Single", "Double", "Suite"});
+        roomTypeComboBox.addActionListener(e -> populateRoomNumbers());
         gbc.gridx = 1;
-        gbc.gridy = 6;
+        gbc.gridy = 7;
         gbc.anchor = GridBagConstraints.WEST;
         add(roomTypeComboBox, gbc);
 
-        // Row 7 - Room Number
+        // Row 8 - Room Number
         JLabel roomNumberLabel = new JLabel("Room Number:");
         gbc.gridx = 0;
-        gbc.gridy = 7;
+        gbc.gridy = 8;
         gbc.anchor = GridBagConstraints.EAST;
         add(roomNumberLabel, gbc);
 
         roomNumberComboBox = new JComboBox<>();
         gbc.gridx = 1;
-        gbc.gridy = 7;
+        gbc.gridy = 8;
         gbc.anchor = GridBagConstraints.WEST;
         add(roomNumberComboBox, gbc);
 
         populateRoomNumbers();
 
-        // Row 8 - Make Reservation Button
+        // Row 9 - Make Reservation Button
         JButton makeReservationButton = new JButton("Make Reservation");
         gbc.gridx = 0;
-        gbc.gridy = 8;
+        gbc.gridy = 9;
         gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         add(makeReservationButton, gbc);
@@ -159,7 +177,9 @@ public class MakeReservationPanel extends JPanel {
     }
 
     private void populateRoomNumbers() {
-        List<Integer> availableRooms = getAvailableRooms();
+        roomNumberComboBox.removeAllItems();
+        String roomType = (String) roomTypeComboBox.getSelectedItem();
+        List<Integer> availableRooms = getAvailableRooms(roomType);
         for (int roomNumber : availableRooms) {
             roomNumberComboBox.addItem(roomNumber);
         }
@@ -169,9 +189,17 @@ public class MakeReservationPanel extends JPanel {
         }
     }
 
-    private List<Integer> getAvailableRooms() {
+    private List<Integer> getAvailableRooms(String roomType) {
         List<Integer> availableRooms = new ArrayList<>();
-        for (int roomNumber = 1; roomNumber <= 30; roomNumber++) {
+        int start = 1, end = 10;
+        if (roomType.equals("Double")) {
+            start = 11;
+            end = 20;
+        } else if (roomType.equals("Suite")) {
+            start = 21;
+            end = 30;
+        }
+        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
             availableRooms.add(roomNumber);
         }
         return availableRooms;
@@ -185,16 +213,74 @@ public class MakeReservationPanel extends JPanel {
             String gender = (String) genderComboBox.getSelectedItem();
             Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateField.getText());
             Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateField.getText());
+            String peselNumber = peselField.getText();
             String roomType = (String) roomTypeComboBox.getSelectedItem();
             int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
             String reservationID = UUID.randomUUID().toString();
 
-            Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate);
+            // Validate inputs
+            validateInputs(firstName, lastName, age, peselNumber);
+            validateDates(arrivalDate, departureDate);
+
+            // Check if the room is free on the selected dates
+            if (!Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
+                List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
+                String message = "Room is already reserved for the selected dates.";
+                if (!availableRooms.isEmpty()) {
+                    message += " Available room(s): " + availableRooms;
+                }
+                JOptionPane.showMessageDialog(this, message, "Reservation Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
             saveReservation(roomNumber, guest);
 
             JOptionPane.showMessageDialog(this, "Reservation created successfully!");
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void validateInputs(String firstName, String lastName, int age, String peselNumber) {
+        if (firstName.isEmpty() || lastName.isEmpty() || age <= 0 || peselNumber.isEmpty()) {
+            throw new IllegalArgumentException("Please fill in all the fields.");
+        }
+        if (peselNumber.length() != 11) {
+            throw new IllegalArgumentException("PESEL number must be 11 digits long.");
+        }
+    }
+    private List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
+        List<Integer> availableRooms = new ArrayList<>();
+        int start = 1, end = 10;
+        if (roomType.equals("Double")) {
+            start = 11;
+            end = 20;
+        } else if (roomType.equals("Suite")) {
+            start = 21;
+            end = 30;
+        }
+        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
+            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
+                availableRooms.add(roomNumber);
+            }
+        }
+        return availableRooms;
+    }
+
+    private void validateDates(Date arrivalDate, Date departureDate) {
+        Date today = new Date();
+        if (arrivalDate.before(today)) {
+            throw new IllegalArgumentException("Arrival date cannot be before the current date.");
+        }
+        if (!arrivalDate.before(departureDate)) {
+            throw new IllegalArgumentException("Departure date must be after arrival date.");
         }
     }
 
@@ -202,7 +288,7 @@ public class MakeReservationPanel extends JPanel {
         try (FileWriter writer = new FileWriter("reservations.txt", true)) {
             writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
                     + new SimpleDateFormat("yyyy-MM-dd").format(guest.getArrivalDate()) + ","
-                    + new SimpleDateFormat("yyyy-MM-dd").format(guest.getDepartureDate()) + "," + guest.getGender() + "\n");
+                    + new SimpleDateFormat("yyyy-MM-dd").format(guest.getDepartureDate()) + "," + guest.getGender() + "," + guest.getPeselNumber() + "\n");
         } catch (IOException e) {
             e.printStackTrace();
         }

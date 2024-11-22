@@ -184,24 +184,23 @@ public class DisplayScreen {
         JButton calendarButton = new JButton("Open Calendar");
         JButton roomPanelButton = new JButton("Room Panel");
         JButton makeReservationButton = new JButton("Make Reservation");
+        JButton groupReservationButton = new JButton("Make Group Reservation");
         actionPanel.add(calendarButton);
         actionPanel.add(roomPanelButton);
         actionPanel.add(makeReservationButton);
+        actionPanel.add(groupReservationButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
 
-        calendarButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                new CalendarScreen();
-            }
-        });
-
         roomPanelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                new RoomPanelScreen();
+                JFrame roomPanelFrame = new JFrame("Room Panel");
+                roomPanelFrame.setSize(800, 600);
+                roomPanelFrame.setLocationRelativeTo(null);
+                roomPanelFrame.getContentPane().add(new RoomPanelScreen());
+                roomPanelFrame.setVisible(true);
             }
         });
 
@@ -211,16 +210,40 @@ public class DisplayScreen {
                 openMakeReservationDialog();
             }
         });
+
+        groupReservationButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                openGroupReservationDialog();
+            }
+        });
+
+        calendarButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new CalendarScreen();
+            }
+        });
     }
 
     private void openMakeReservationDialog() {
         JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", true);
-        reservationDialog.setSize(800, 600);
+        reservationDialog.setSize(1200, 800);
         reservationDialog.setLocationRelativeTo(null);
 
         MakeReservationPanel reservationPanel = new MakeReservationPanel();
         reservationDialog.add(reservationPanel);
         reservationDialog.setVisible(true);
+    }
+
+    private void openGroupReservationDialog() {
+        JDialog groupReservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
+        groupReservationDialog.setSize(1200, 800);
+        groupReservationDialog.setLocationRelativeTo(null);
+
+        MultiPersonReservationPanel multiPersonReservationPanel = new MultiPersonReservationPanel();
+        groupReservationDialog.add(multiPersonReservationPanel);
+        groupReservationDialog.setVisible(true);
     }
 
     public static void main(String[] args) {

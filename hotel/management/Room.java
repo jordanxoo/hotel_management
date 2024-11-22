@@ -81,7 +81,7 @@ public abstract class Room {
             return 300.0;
         }
     }
-    public static boolean isAvailable(int roomNumber, Date arrivalDate, Date departureDate) {
+    public static boolean isRoomFreeOnDate(int roomNumber, Date arrivalDate, Date departureDate) {
         try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
             String line;
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -89,8 +89,8 @@ public abstract class Room {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 int fileRoomNumber = Integer.parseInt(parts[0]);
-                Date fileArrival = dateFormat.parse(parts[5]);
-                Date fileDeparture = dateFormat.parse(parts[6]);
+                Date fileArrival = dateFormat.parse(parts[4]);
+                Date fileDeparture = dateFormat.parse(parts[5]);
 
                 if (fileRoomNumber == roomNumber && (
                         (arrivalDate.before(fileDeparture) && departureDate.after(fileArrival)) ||
@@ -104,4 +104,3 @@ public abstract class Room {
         return true;
     }
 }
-

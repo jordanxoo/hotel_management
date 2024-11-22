@@ -8,15 +8,17 @@ public class Guest extends Person {
     private String gender;
     private Date arrivalDate;
     private Date departureDate;
+    private String peselNumber;
     private static final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     // Constructor
-    public Guest(String firstName, String lastName, int age, String reservationID, String gender, Date arrivalDate, Date departureDate) {
+    public Guest(String firstName, String lastName, int age, String reservationID, String gender, Date arrivalDate, Date departureDate, String peselNumber) {
         super(firstName, lastName, age);
         this.reservationID = reservationID;
         this.gender = gender;
         this.arrivalDate = arrivalDate;
         this.departureDate = departureDate;
+        this.peselNumber = peselNumber;
     }
 
     // Getter and Setter for reservationID
@@ -53,6 +55,15 @@ public class Guest extends Person {
 
     public void setDepartureDate(Date departureDate) {
         this.departureDate = departureDate;
+    }
+
+    // Getter and Setter for peselNumber
+    public String getPeselNumber() {
+        return peselNumber;
+    }
+
+    public void setPeselNumber(String peselNumber) {
+        this.peselNumber = peselNumber;
     }
 
     // Method to get arrival date as a formatted string

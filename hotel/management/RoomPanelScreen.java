@@ -5,16 +5,17 @@ import java.awt.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
-public class RoomPanelScreen extends JFrame {
+public class RoomPanelScreen extends JPanel {
     private RoomPanel roomPanel;
     private int currentFloor = 1;
 
     public RoomPanelScreen() {
-        setTitle("Room Panel - Floor " + currentFloor);
-        setSize(600, 500);
         setLayout(new BorderLayout());
 
         // Initialize RoomPanel for the first floor
@@ -39,32 +40,37 @@ public class RoomPanelScreen extends JFrame {
 
         // Update room colors based on reservations at the start
         updateRoomColors();
-
-        setVisible(true);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
     private void updateRoomColors() {
         // Read room numbers from reservations file
         Set<Integer> occupiedRooms = new HashSet<>();
+        Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Date today = new Date();
+
         try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 int roomNumber = Integer.parseInt(parts[0]);
+                Date departureDate = dateFormat.parse(parts[5]);
+
                 occupiedRooms.add(roomNumber);
+                if (departureDate.equals(today)) {
+                    notifyRoomsToBeEmptied.add(roomNumber);
+                }
             }
-        } catch (IOException e) {
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
         }
 
         // Update the room colors on the current floor
-        roomPanel.updateRoomColors(occupiedRooms);
+        roomPanel.updateRoomColors(occupiedRooms, notifyRoomsToBeEmptied);
     }
 
     private void switchFloor(int floorNumber) {
         currentFloor = floorNumber;
-        setTitle("Room Panel - Floor " + currentFloor);
 
         // Remove the old room panel and add the new one
         remove(roomPanel);

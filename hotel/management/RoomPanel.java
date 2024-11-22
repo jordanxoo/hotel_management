@@ -1,10 +1,13 @@
+// hotel/management/RoomPanel.java
 package hotel.management;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -47,11 +50,7 @@ public class RoomPanel extends JPanel {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     if (room.isReserved()) {
-                        int response = JOptionPane.showConfirmDialog(null, "Room is reserved. Free this room?");
-                        if (response == JOptionPane.YES_OPTION) {
-                            room.freeRoom();
-                            roomButton.setBackground(Color.GREEN);
-                        }
+                        JOptionPane.showMessageDialog(null, "Room is already reserved.");
                     } else {
                         openMakeReservationPanel(room.getRoomNumber());
                     }
@@ -67,23 +66,6 @@ public class RoomPanel extends JPanel {
         checkRoomsForToday();
     }
 
-    /**
-     * Opens the MakeReservationPanel for a specific room number.
-     *
-     * @param roomNumber the room number to reserve.
-     */
-    private void openMakeReservationPanel(int roomNumber) {
-        JFrame reservationFrame = new JFrame("Make Reservation");
-        reservationFrame.setSize(600, 400);
-        reservationFrame.add(new MakeReservationPanel(roomNumber));
-        reservationFrame.setLocationRelativeTo(null);
-        reservationFrame.setVisible(true);
-    }
-
-    /**
-     * Checks the reservations file for any rooms with a past or today’s departure date.
-     * Updates the panel with a notification for rooms that should be emptied today.
-     */
     private void checkRoomsForToday() {
         Date today = new Date();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -98,7 +80,6 @@ public class RoomPanel extends JPanel {
 
                     Date departureDate = dateFormat.parse(departureDateStr);
 
-                    // Check if the room's departure date is today or has passed
                     if (!departureDate.after(today)) {
                         JButton roomButton = roomButtons.get(roomNumber);
                         if (roomButton != null) {
@@ -113,22 +94,46 @@ public class RoomPanel extends JPanel {
         }
     }
 
-    /**
-     * Updates room button colors based on occupied rooms.
-     * Occupied rooms are set to RED; available rooms are GREEN.
-     *
-     * @param occupiedRooms A set of room numbers that are currently occupied.
-     */
-    public void updateRoomColors(Set<Integer> occupiedRooms) {
-        for (Map.Entry<Integer, JButton> entry : roomButtons.entrySet()) {
-            int roomNumber = entry.getKey();
-            JButton roomButton = entry.getValue();
+    public void updateRoomColors(Set<Integer> occupiedRooms, Set<Integer> notifyRoomsToBeEmptied) {
+        for (Component component : getComponents()) {
+            if (component instanceof JButton) {
+                JButton roomButton = (JButton) component;
+                String roomText = roomButton.getText();
 
-            if (occupiedRooms.contains(roomNumber)) {
-                roomButton.setBackground(Color.RED); // Occupied
-            } else {
-                roomButton.setBackground(Color.GREEN); // Available
+                // Extract the numeric part from the button's text
+                String roomNumberStr = roomText.replaceAll("\\D+", ""); // Remove non-digit characters
+                if (roomNumberStr.isEmpty()) {
+                    System.err.println("Invalid room button text: " + roomText);
+                    continue;
+                }
+
+                int roomNumber = Integer.parseInt(roomNumberStr);
+
+                // Update button color based on the room's status
+                if (occupiedRooms.contains(roomNumber)) {
+                    roomButton.setBackground(Color.RED); // Occupied
+                } else if (notifyRoomsToBeEmptied.contains(roomNumber)) {
+                    roomButton.setBackground(Color.ORANGE); // Needs to be emptied
+                } else {
+                    roomButton.setBackground(Color.GREEN); // Available
+                }
             }
+        }
+    }
+
+    private void openMakeReservationPanel(int roomNumber) {
+        if (floorNumber == 2 || floorNumber == 3) {
+            JDialog reservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
+            reservationDialog.setSize(1000, 700);
+            reservationDialog.setLocationRelativeTo(null);
+            reservationDialog.add(new MultiPersonReservationPanel());
+            reservationDialog.setVisible(true);
+        } else {
+            JFrame reservationFrame = new JFrame("Make Reservation");
+            reservationFrame.setSize(1000, 700);
+            reservationFrame.getContentPane().add(new MakeReservationPanel(roomNumber));
+            reservationFrame.setLocationRelativeTo(null);
+            reservationFrame.setVisible(true);
         }
     }
 }
