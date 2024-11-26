@@ -11,7 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-public class MultiPersonReservationPanel extends JPanel {
+public class MultiPersonReservationPanel extends MakeReservation {
     private JTextField arrivalDateField;
     private JTextField departureDateField;
     private JComboBox<String> roomTypeComboBox;
@@ -88,13 +88,15 @@ public class MultiPersonReservationPanel extends JPanel {
     private void populateRoomNumbers() {
         roomNumberComboBox.removeAllItems();
         String roomType = (String) roomTypeComboBox.getSelectedItem();
-        List<Integer> availableRooms = getAvailableRooms(roomType);
+        List<Integer> availableRooms = getAvailableRooms(new Date(), new Date(), roomType);
         for (int roomNumber : availableRooms) {
             roomNumberComboBox.addItem(roomNumber);
         }
+        updateGuestFields();
     }
 
-    private List<Integer> getAvailableRooms(String roomType) {
+    @Override
+    protected List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
         List<Integer> availableRooms = new ArrayList<>();
         int start = 11, end = 20;
         if (roomType.equals("Double")) {
@@ -105,7 +107,9 @@ public class MultiPersonReservationPanel extends JPanel {
             end = 30;
         }
         for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            availableRooms.add(roomNumber);
+            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
+                availableRooms.add(roomNumber);
+            }
         }
         return availableRooms;
     }
@@ -157,48 +161,6 @@ public class MultiPersonReservationPanel extends JPanel {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private void validateInputs(String firstName, String lastName, int age, String peselNumber) {
-        if (!firstName.matches("[a-zA-Z]+") || !lastName.matches("[a-zA-Z]+")) {
-            throw new IllegalArgumentException("Names must contain only letters.");
-        }
-        if (age < 0 || age > 120) {
-            throw new IllegalArgumentException("Age must be between 0 and 120.");
-        }
-        if (peselNumber.length() != 11 || !peselNumber.matches("\\d+")) {
-            throw new IllegalArgumentException("PESEL number must be 11 digits long.");
-        }
-    }
-
-    private void validateDates(Date arrivalDate, Date departureDate) throws Exception {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        Date today = sdf.parse(sdf.format(new Date()));
-
-        if (arrivalDate.before(today)) {
-            throw new Exception("Arrival date cannot be in the past.");
-        }
-        if (!departureDate.after(arrivalDate)) {
-            throw new Exception("Departure date must be after arrival date.");
-        }
-    }
-
-    private List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
-        List<Integer> availableRooms = new ArrayList<>();
-        int start = 11, end = 20;
-        if (roomType.equals("Double")) {
-            start = 11;
-            end = 20;
-        } else if (roomType.equals("Suite")) {
-            start = 21;
-            end = 30;
-        }
-        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                availableRooms.add(roomNumber);
-            }
-        }
-        return availableRooms;
     }
 
     private void updateGuestFields() {

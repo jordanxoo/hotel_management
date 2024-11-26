@@ -4,16 +4,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.ArrayList;
 
-public class MakeReservationPanel extends JPanel {
+public class MakeReservationPanel extends MakeReservation {
     private JTextField nameField;
     private JTextField surnameField;
     private JTextField arrivalDateField;
@@ -179,7 +177,7 @@ public class MakeReservationPanel extends JPanel {
     private void populateRoomNumbers() {
         roomNumberComboBox.removeAllItems();
         String roomType = (String) roomTypeComboBox.getSelectedItem();
-        List<Integer> availableRooms = getAvailableRooms(roomType);
+        List<Integer> availableRooms = getAvailableRooms(new Date(),new Date(), roomType);
         for (int roomNumber : availableRooms) {
             roomNumberComboBox.addItem(roomNumber);
         }
@@ -189,7 +187,8 @@ public class MakeReservationPanel extends JPanel {
         }
     }
 
-    private List<Integer> getAvailableRooms(String roomType) {
+    @Override
+    protected List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
         List<Integer> availableRooms = new ArrayList<>();
         int start = 1, end = 10;
         if (roomType.equals("Double")) {
@@ -200,7 +199,9 @@ public class MakeReservationPanel extends JPanel {
             end = 30;
         }
         for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            availableRooms.add(roomNumber);
+            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
+                availableRooms.add(roomNumber);
+            }
         }
         return availableRooms;
     }
@@ -245,52 +246,6 @@ public class MakeReservationPanel extends JPanel {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void validateInputs(String firstName, String lastName, int age, String peselNumber) {
-        if (firstName.isEmpty() || lastName.isEmpty() || age <= 0 || peselNumber.isEmpty()) {
-            throw new IllegalArgumentException("Please fill in all the fields.");
-        }
-        if (peselNumber.length() != 11) {
-            throw new IllegalArgumentException("PESEL number must be 11 digits long.");
-        }
-    }
-    private List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
-        List<Integer> availableRooms = new ArrayList<>();
-        int start = 1, end = 10;
-        if (roomType.equals("Double")) {
-            start = 11;
-            end = 20;
-        } else if (roomType.equals("Suite")) {
-            start = 21;
-            end = 30;
-        }
-        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                availableRooms.add(roomNumber);
-            }
-        }
-        return availableRooms;
-    }
-
-    private void validateDates(Date arrivalDate, Date departureDate) {
-        Date today = new Date();
-        if (arrivalDate.before(today)) {
-            throw new IllegalArgumentException("Arrival date cannot be before the current date.");
-        }
-        if (!arrivalDate.before(departureDate)) {
-            throw new IllegalArgumentException("Departure date must be after arrival date.");
-        }
-    }
-
-    private void saveReservation(int roomNumber, Guest guest) {
-        try (FileWriter writer = new FileWriter("reservations.txt", true)) {
-            writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
-                    + new SimpleDateFormat("yyyy-MM-dd").format(guest.getArrivalDate()) + ","
-                    + new SimpleDateFormat("yyyy-MM-dd").format(guest.getDepartureDate()) + "," + guest.getGender() + "," + guest.getPeselNumber() + "\n");
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 }
