@@ -17,6 +17,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
     private JComboBox<String> roomTypeComboBox;
     private JComboBox<Integer> roomNumberComboBox;
     private List<GuestInputPanel> guestInputPanels;
+    private Integer selectedRoomNumber; // Add this line
 
     public MultiPersonReservationPanel() {
         guestInputPanels = new ArrayList<>();
@@ -72,6 +73,10 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.gridx = 1;
         add(departureDateField, gbc);
 
+        // Add listeners to date fields to trigger room population
+        arrivalDateField.addActionListener(e -> populateRoomNumbers());
+        departureDateField.addActionListener(e -> populateRoomNumbers());
+
         updateGuestFields();
 
         // Row 4 - Reserve Button
@@ -83,35 +88,39 @@ public class MultiPersonReservationPanel extends MakeReservation {
         add(reserveButton, gbc);
 
         reserveButton.addActionListener(e -> makeGroupReservation());
+
+        // Set default room type and populate room numbers initially
+        roomTypeComboBox.setSelectedItem("Double");
+        populateRoomNumbers();
     }
 
     private void populateRoomNumbers() {
         roomNumberComboBox.removeAllItems();
         String roomType = (String) roomTypeComboBox.getSelectedItem();
-        List<Integer> availableRooms = getAvailableRooms(new Date(), new Date(), roomType);
-        for (int roomNumber : availableRooms) {
-            roomNumberComboBox.addItem(roomNumber);
+        String arrivalDateText = arrivalDateField.getText();
+        String departureDateText = departureDateField.getText();
+
+        if (arrivalDateText.isEmpty() || departureDateText.isEmpty()) {
+            return; // Do not attempt to parse dates if fields are empty
         }
-        updateGuestFields();
+
+        try {
+            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateText);
+            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateText);
+            List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
+            for (int roomNumber : availableRooms) {
+                roomNumberComboBox.addItem(roomNumber);
+            }
+            if (selectedRoomNumber != null && availableRooms.contains(selectedRoomNumber)) {
+                roomNumberComboBox.setSelectedItem(selectedRoomNumber);
+            }
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
-    @Override
-    protected List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
-        List<Integer> availableRooms = new ArrayList<>();
-        int start = 11, end = 20;
-        if (roomType.equals("Double")) {
-            start = 11;
-            end = 20;
-        } else if (roomType.equals("Suite")) {
-            start = 21;
-            end = 30;
-        }
-        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                availableRooms.add(roomNumber);
-            }
-        }
-        return availableRooms;
+    public static List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
+        return MakeReservation.getAvailableRooms(arrivalDate, departureDate, roomType);
     }
 
     private void makeGroupReservation() {
@@ -128,14 +137,14 @@ public class MultiPersonReservationPanel extends MakeReservation {
                 String firstName = guestPanel.getFirstName();
                 String lastName = guestPanel.getLastName();
                 int age = guestPanel.getAge();
-                String gender = guestPanel.getGender();
                 String peselNumber = guestPanel.getPeselNumber();
+                String gender = guestPanel.getGender();
                 String reservationID = UUID.randomUUID().toString();
 
-                // Validate inputs
                 validateInputs(firstName, lastName, age, peselNumber);
 
-                guests.add(new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber));
+                Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
+                guests.add(guest);
             }
 
             // Check if the room is free on the selected dates
@@ -196,7 +205,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
     private void saveGroupReservation(int roomNumber, List<Guest> guests) {
         try (FileWriter writer = new FileWriter("reservations.txt", true)) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
             for (Guest guest : guests) {
                 writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
                         + dateFormat.format(guest.getArrivalDate()) + ","

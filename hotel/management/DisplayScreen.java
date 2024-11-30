@@ -247,6 +247,6 @@ public class DisplayScreen {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new DisplayScreen());
+        SwingUtilities.invokeLater(DisplayScreen::new);
     }
 }

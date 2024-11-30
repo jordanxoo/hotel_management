@@ -34,7 +34,23 @@ public abstract class MakeReservation extends JPanel {
         }
     }
 
-    protected abstract List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType);
+    public static List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
+        List<Integer> availableRooms = new ArrayList<>();
+        int start = 1, end = 10;
+        if (roomType.equals("Double")) {
+            start = 11;
+            end = 20;
+        } else if (roomType.equals("Suite")) {
+            start = 21;
+            end = 30;
+        }
+        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
+            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
+                availableRooms.add(roomNumber);
+            }
+        }
+        return availableRooms;
+    }
 
     protected void saveReservation(int roomNumber, Guest guest) {
         try (FileWriter writer = new FileWriter("reservations.txt", true)) {

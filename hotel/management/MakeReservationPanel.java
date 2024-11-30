@@ -35,7 +35,7 @@ public class MakeReservationPanel extends MakeReservation {
     private void initializeUI() {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10); // Add padding around each component
+        gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // Row 0 - First Name
@@ -116,6 +116,10 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(departureDateField, gbc);
 
+        // Add listeners to date fields to trigger room population
+        arrivalDateField.addActionListener(e -> populateRoomNumbers());
+        departureDateField.addActionListener(e -> populateRoomNumbers());
+
         // Row 6 - PESEL Number
         JLabel peselLabel = new JLabel("PESEL Number:");
         gbc.gridx = 0;
@@ -156,8 +160,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(roomNumberComboBox, gbc);
 
-        populateRoomNumbers();
-
         // Row 9 - Make Reservation Button
         JButton makeReservationButton = new JButton("Make Reservation");
         gbc.gridx = 0;
@@ -172,38 +174,45 @@ public class MakeReservationPanel extends MakeReservation {
                 makeReservation();
             }
         });
+
+        // Set default room type and populate room numbers initially
+        roomTypeComboBox.setSelectedItem("Single");
+        populateRoomNumbers();
+
+        // Set the selected room number if provided
+        if (selectedRoomNumber != null) {
+            roomNumberComboBox.setSelectedItem(selectedRoomNumber);
+        }
     }
 
     private void populateRoomNumbers() {
         roomNumberComboBox.removeAllItems();
         String roomType = (String) roomTypeComboBox.getSelectedItem();
-        List<Integer> availableRooms = getAvailableRooms(new Date(),new Date(), roomType);
-        for (int roomNumber : availableRooms) {
-            roomNumberComboBox.addItem(roomNumber);
+        String arrivalDateText = arrivalDateField.getText();
+        String departureDateText = departureDateField.getText();
+
+        if (arrivalDateText.isEmpty() || departureDateText.isEmpty()) {
+            return; // Do not attempt to parse dates if fields are empty
         }
 
-        if (selectedRoomNumber != null && availableRooms.contains(selectedRoomNumber)) {
-            roomNumberComboBox.setSelectedItem(selectedRoomNumber);
+        try {
+            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateText);
+            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateText);
+            List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
+            for (int roomNumber : availableRooms) {
+                roomNumberComboBox.addItem(roomNumber);
+            }
+            if (selectedRoomNumber != null && availableRooms.contains(selectedRoomNumber)) {
+                roomNumberComboBox.setSelectedItem(selectedRoomNumber);
+            }
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    @Override
-    protected List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
-        List<Integer> availableRooms = new ArrayList<>();
-        int start = 1, end = 10;
-        if (roomType.equals("Double")) {
-            start = 11;
-            end = 20;
-        } else if (roomType.equals("Suite")) {
-            start = 21;
-            end = 30;
-        }
-        for (int roomNumber = start; roomNumber <= end; roomNumber++) {
-            if (Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                availableRooms.add(roomNumber);
-            }
-        }
-        return availableRooms;
+
+    public static List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
+        return MakeReservation.getAvailableRooms(arrivalDate, departureDate, roomType);
     }
 
     private void makeReservation() {

@@ -1,10 +1,7 @@
-// hotel/management/RoomPanel.java
 package hotel.management;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -32,7 +29,7 @@ public class RoomPanel extends JPanel {
                 rooms.add(new Room.StandardRoom(i));
             } else if (floorNumber == 2) {
                 rooms.add(new Room.ExecutiveRoom(i + 10));
-            } else {
+            } else if (floorNumber == 3) {
                 rooms.add(new Room.SuiteRoom(i + 20));
             }
         }
@@ -46,16 +43,7 @@ public class RoomPanel extends JPanel {
             roomButton.setToolTipText(room.getDescription() + " | Price: $" + room.getPrice());
 
             // Add action listener for reservation handling
-            roomButton.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    if (room.isReserved()) {
-                        JOptionPane.showMessageDialog(null, "Room is already reserved.");
-                    } else {
-                        openMakeReservationPanel(room.getRoomNumber());
-                    }
-                }
-            });
+            roomButton.addActionListener(e -> openMakeReservationPanel(room.getRoomNumber()));
 
             // Add room button to the panel and store it in the roomButtons map
             add(roomButton);
@@ -69,53 +57,68 @@ public class RoomPanel extends JPanel {
     private void checkRoomsForToday() {
         Date today = new Date();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Set<Integer> occupiedRooms = new HashSet<>();
+        Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
 
         try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] data = line.split(",");
-                if (data.length >= 5) {
-                    int roomNumber = Integer.parseInt(data[0]);
-                    String departureDateStr = data[5];
+                String[] parts = line.split(",");
+                int roomNumber = Integer.parseInt(parts[0]);
+                Date arrivalDate = dateFormat.parse(parts[4]);
+                Date departureDate = dateFormat.parse(parts[5]);
 
-                    Date departureDate = dateFormat.parse(departureDateStr);
-
-                    if (!departureDate.after(today)) {
-                        JButton roomButton = roomButtons.get(roomNumber);
-                        if (roomButton != null) {
-                            roomButton.setBackground(Color.ORANGE);
-                            roomButton.setToolTipText(roomButton.getToolTipText() + " | Needs to be emptied today");
-                        }
-                    }
+                if (!today.before(arrivalDate) && !today.after(departureDate)) {
+                    occupiedRooms.add(roomNumber);
+                }
+                if (departureDate.equals(today)) {
+                    notifyRoomsToBeEmptied.add(roomNumber);
                 }
             }
         } catch (IOException | ParseException e) {
             e.printStackTrace();
         }
+
+        updateRoomColors(occupiedRooms, notifyRoomsToBeEmptied);
     }
 
     public void updateRoomColors(Set<Integer> occupiedRooms, Set<Integer> notifyRoomsToBeEmptied) {
+        Date today = new Date();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
         for (Component component : getComponents()) {
             if (component instanceof JButton) {
                 JButton roomButton = (JButton) component;
                 String roomText = roomButton.getText();
+                int roomNumber = Integer.parseInt(roomText.replaceAll("\\D+", ""));
 
-                // Extract the numeric part from the button's text
-                String roomNumberStr = roomText.replaceAll("\\D+", ""); // Remove non-digit characters
-                if (roomNumberStr.isEmpty()) {
-                    System.err.println("Invalid room button text: " + roomText);
-                    continue;
+                boolean isOccupiedToday = false;
+                try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        String[] parts = line.split(",");
+                        int fileRoomNumber = Integer.parseInt(parts[0]);
+                        Date arrivalDate = dateFormat.parse(parts[4]);
+                        Date departureDate = dateFormat.parse(parts[5]);
+
+                        if (fileRoomNumber == roomNumber && !today.before(arrivalDate) && !today.after(departureDate)) {
+                            isOccupiedToday = true;
+                            break;
+                        }
+                    }
+                } catch (IOException | ParseException e) {
+                    e.printStackTrace();
                 }
 
-                int roomNumber = Integer.parseInt(roomNumberStr);
-
-                // Update button color based on the room's status
-                if (occupiedRooms.contains(roomNumber)) {
-                    roomButton.setBackground(Color.RED); // Occupied
+                if (isOccupiedToday) {
+                    roomButton.setBackground(Color.RED);
+                    roomButton.setEnabled(false); // Disable button for reserved rooms
                 } else if (notifyRoomsToBeEmptied.contains(roomNumber)) {
-                    roomButton.setBackground(Color.ORANGE); // Needs to be emptied
+                    roomButton.setBackground(Color.ORANGE);
+                    roomButton.setEnabled(true); // Enable button for rooms to be emptied today
                 } else {
-                    roomButton.setBackground(Color.GREEN); // Available
+                    roomButton.setBackground(Color.GREEN);
+                    roomButton.setEnabled(true); // Enable button for available rooms
                 }
             }
         }
