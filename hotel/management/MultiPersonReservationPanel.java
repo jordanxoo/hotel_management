@@ -2,8 +2,6 @@ package hotel.management;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -17,7 +15,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
     private JComboBox<String> roomTypeComboBox;
     private JComboBox<Integer> roomNumberComboBox;
     private List<GuestInputPanel> guestInputPanels;
-    private Integer selectedRoomNumber; // Add this line
+    private Integer selectedRoomNumber;
 
     public MultiPersonReservationPanel() {
         guestInputPanels = new ArrayList<>();
@@ -38,7 +36,10 @@ public class MultiPersonReservationPanel extends MakeReservation {
         add(roomTypeLabel, gbc);
 
         roomTypeComboBox = new JComboBox<>(new String[]{"Double", "Suite"});
-        roomTypeComboBox.addActionListener(e -> populateRoomNumbers());
+        roomTypeComboBox.addActionListener(e -> {
+            populateRoomNumbers();
+            updateGuestFields();
+        });
         gbc.gridx = 1;
         add(roomTypeComboBox, gbc);
 
@@ -95,84 +96,15 @@ public class MultiPersonReservationPanel extends MakeReservation {
     }
 
     private void populateRoomNumbers() {
-        roomNumberComboBox.removeAllItems();
-        String roomType = (String) roomTypeComboBox.getSelectedItem();
-        String arrivalDateText = arrivalDateField.getText();
-        String departureDateText = departureDateField.getText();
-
-        if (arrivalDateText.isEmpty() || departureDateText.isEmpty()) {
-            return; // Do not attempt to parse dates if fields are empty
-        }
-
-        try {
-            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateText);
-            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateText);
-            List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
-            for (int roomNumber : availableRooms) {
-                roomNumberComboBox.addItem(roomNumber);
-            }
-            if (selectedRoomNumber != null && availableRooms.contains(selectedRoomNumber)) {
-                roomNumberComboBox.setSelectedItem(selectedRoomNumber);
-            }
-        } catch (ParseException e) {
-            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
-        }
+        populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber);
     }
 
     public static List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
         return MakeReservation.getAvailableRooms(arrivalDate, departureDate, roomType);
     }
 
-    private void makeGroupReservation() {
-        try {
-            String roomType = (String) roomTypeComboBox.getSelectedItem();
-            int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
-            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateField.getText());
-            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateField.getText());
-
-            validateDates(arrivalDate, departureDate);
-
-            List<Guest> guests = new ArrayList<>();
-            for (GuestInputPanel guestPanel : guestInputPanels) {
-                String firstName = guestPanel.getFirstName();
-                String lastName = guestPanel.getLastName();
-                int age = guestPanel.getAge();
-                String peselNumber = guestPanel.getPeselNumber();
-                String gender = guestPanel.getGender();
-                String reservationID = UUID.randomUUID().toString();
-
-                validateInputs(firstName, lastName, age, peselNumber);
-
-                Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
-                guests.add(guest);
-            }
-
-            // Check if the room is free on the selected dates
-            if (!Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
-                String message = "Room is already reserved for the selected dates.";
-                if (!availableRooms.isEmpty()) {
-                    message += " Available room(s): " + availableRooms;
-                }
-                JOptionPane.showMessageDialog(this, message, "Reservation Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            saveGroupReservation(roomNumber, guests);
-
-            JOptionPane.showMessageDialog(this, "Group reservation created successfully!");
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
-        } catch (ParseException e) {
-            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
     private void updateGuestFields() {
+        List<GuestInputPanel> currentGuestInputPanels = new ArrayList<>(guestInputPanels);
         removeGuestFields();
         guestInputPanels.clear();
 
@@ -183,7 +115,12 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         for (int i = 0; i < guestCount; i++) {
-            GuestInputPanel guestPanel = new GuestInputPanel(i + 1);
+            GuestInputPanel guestPanel;
+            if (i < currentGuestInputPanels.size()) {
+                guestPanel = currentGuestInputPanels.get(i);
+            } else {
+                guestPanel = new GuestInputPanel(i + 1);
+            }
             guestInputPanels.add(guestPanel);
 
             gbc.gridy = i + 4;
@@ -202,16 +139,43 @@ public class MultiPersonReservationPanel extends MakeReservation {
         }
     }
 
-    private void saveGroupReservation(int roomNumber, List<Guest> guests) {
-        try (FileWriter writer = new FileWriter("reservations.txt", true)) {
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            for (Guest guest : guests) {
-                writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
-                        + dateFormat.format(guest.getArrivalDate()) + ","
-                        + dateFormat.format(guest.getDepartureDate()) + "," + guest.getGender() + "," + guest.getPeselNumber() + "\n");
+    private void makeGroupReservation() {
+        try {
+            List<Guest> guests = new ArrayList<>();
+            String reservationID = UUID.randomUUID().toString(); // Generate a single reservation ID for all guests
+            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateField.getText());
+            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateField.getText());
+
+            for (GuestInputPanel guestPanel : guestInputPanels) {
+                String firstName = guestPanel.getFirstNameField().getText();
+                String lastName = guestPanel.getLastNameField().getText();
+                int age = Integer.parseInt(guestPanel.getAgeField().getText());
+                String gender = (String) guestPanel.getGenderComboBox().getSelectedItem();
+                String peselNumber = guestPanel.getPeselField().getText();
+
+                // Validate inputs
+                validateInputs(firstName, lastName, age, peselNumber);
+                validateDates(arrivalDate, departureDate);
+
+                guests.add(new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber));
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+
+            // Create and save the reservation for each guest
+            int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
+            for (Guest guest : guests) {
+                saveReservation(roomNumber, guest);
+            }
+
+            // Show a single notification after all reservations are made
+            JOptionPane.showMessageDialog(this, "Reservation created successfully for all guests!");
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -274,24 +238,24 @@ public class MultiPersonReservationPanel extends MakeReservation {
             add(genderComboBox, gbc);
         }
 
-        public String getFirstName() {
-            return firstNameField.getText();
+        public JTextField getFirstNameField() {
+            return firstNameField;
         }
 
-        public String getLastName() {
-            return lastNameField.getText();
+        public JTextField getLastNameField() {
+            return lastNameField;
         }
 
-        public int getAge() {
-            return Integer.parseInt(ageField.getText());
+        public JTextField getAgeField() {
+            return ageField;
         }
 
-        public String getPeselNumber() {
-            return peselField.getText();
+        public JComboBox<String> getGenderComboBox() {
+            return genderComboBox;
         }
 
-        public String getGender() {
-            return (String) genderComboBox.getSelectedItem();
+        public JTextField getPeselField() {
+            return peselField;
         }
     }
 }

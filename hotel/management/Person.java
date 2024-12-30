@@ -14,9 +14,7 @@ public class Person {
         this.age = age;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
+    public String getFirstName() {return firstName; }
 
     public String getLastName() {
         return lastName;
