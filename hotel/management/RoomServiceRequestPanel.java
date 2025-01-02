@@ -160,7 +160,7 @@ public class RoomServiceRequestPanel extends JPanel {
 
     private void saveServiceRequestsToFile() {
         List<RoomServiceRequest> requests = roomService.getServiceRequests();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("service_requests.txt"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("service_requests.txt",true))) {
             for (RoomServiceRequest request : requests) {
                 writer.write(request.toString());
                 writer.newLine();

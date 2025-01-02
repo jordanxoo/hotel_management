@@ -37,7 +37,7 @@ public class RoomServiceRequest {
                 "RoomN=" + roomNumber +
                 ", requestType=" + requestType+
                 ", status=" + status +
-                " date= " + date +
+                ", date= " + date +
                 " ]";
     }
 }

@@ -3,7 +3,6 @@ package hotel.management;
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.text.DateFormatSymbols;
 import java.util.*;
 
@@ -108,46 +107,38 @@ public class CalendarScreen {
 
         refreshCalendar(realMonth, realYear);
 
-        buttonPrevious.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (currentMonth == 0) {
-                    currentMonth = 11;
-                    currentYear -= 1;
-                } else {
-                    currentMonth -= 1;
-                }
-                comboMonth.setSelectedIndex(currentMonth);
-                comboYear.setSelectedItem(String.valueOf(currentYear));
-                refreshCalendar(currentMonth, currentYear);
+        buttonPrevious.addActionListener(_ -> {
+            if (currentMonth == 0) {
+                currentMonth = 11;
+                currentYear -= 1;
+            } else {
+                currentMonth -= 1;
             }
+            comboMonth.setSelectedIndex(currentMonth);
+            comboYear.setSelectedItem(String.valueOf(currentYear));
+            refreshCalendar(currentMonth, currentYear);
         });
 
-        buttonNext.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (currentMonth == 11) {
-                    currentMonth = 0;
-                    currentYear += 1;
-                } else {
-                    currentMonth += 1;
-                }
-                comboMonth.setSelectedIndex(currentMonth);
-                comboYear.setSelectedItem(String.valueOf(currentYear));
-                refreshCalendar(currentMonth, currentYear);
+        buttonNext.addActionListener(_ -> {
+            if (currentMonth == 11) {
+                currentMonth = 0;
+                currentYear += 1;
+            } else {
+                currentMonth += 1;
             }
+            comboMonth.setSelectedIndex(currentMonth);
+            comboYear.setSelectedItem(String.valueOf(currentYear));
+            refreshCalendar(currentMonth, currentYear);
         });
 
-        comboMonth.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                currentMonth = comboMonth.getSelectedIndex();
-                refreshCalendar(currentMonth, currentYear);
-            }
+        comboMonth.addActionListener(_ -> {
+            currentMonth = comboMonth.getSelectedIndex();
+            refreshCalendar(currentMonth, currentYear);
         });
 
-        comboYear.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                currentYear = Integer.parseInt((String) Objects.requireNonNull(comboYear.getSelectedItem()));
-                refreshCalendar(currentMonth, currentYear);
-            }
+        comboYear.addActionListener(_ -> {
+            currentYear = Integer.parseInt((String) Objects.requireNonNull(comboYear.getSelectedItem()));
+            refreshCalendar(currentMonth, currentYear);
         });
 
         frameMain.setResizable(false);

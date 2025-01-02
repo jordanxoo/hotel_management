@@ -207,8 +207,7 @@ public class DisplayScreen {
         JButton groupReservationButton = new JButton("Make Group Reservation");
         JButton removeReservationButton = new JButton("Remove Reservation");
         JButton changeReservationButton = new JButton("Change Reservation");
-        JButton requestPanelButton = new JButton("Show Request Panel");
-        JButton roomServiceRequestButton = new JButton("Room Service Request"); // New button
+        JButton roomServiceRequestButton = new JButton("Room Service Request");
 
         actionPanel.add(calendarButton);
         actionPanel.add(roomPanelButton);
@@ -216,8 +215,7 @@ public class DisplayScreen {
         actionPanel.add(groupReservationButton);
         actionPanel.add(removeReservationButton);
         actionPanel.add(changeReservationButton);
-        actionPanel.add(requestPanelButton);
-        actionPanel.add(roomServiceRequestButton); // Add new button to panel
+        actionPanel.add(roomServiceRequestButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -292,16 +290,6 @@ public class DisplayScreen {
             }
         });
 
-        requestPanelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JFrame requestFrame = new JFrame("Request Panel");
-                requestFrame.setSize(800, 600);
-                requestFrame.setLocationRelativeTo(null);
-                requestFrame.getContentPane().add(new RoomServiceRequestPanel(roomService));
-                requestFrame.setVisible(true);
-            }
-        });
 
         roomServiceRequestButton.addActionListener(new ActionListener() { // Action listener for new button
             @Override
