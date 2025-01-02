@@ -16,9 +16,11 @@ import java.util.List;
 
 public class DisplayScreen {
     private List<Worker> workers;
+    private RoomService roomService;
 
     public DisplayScreen() {
         workers = loadWorkers("workers.txt");
+        roomService = new RoomService(loadRooms());
         showLoginScreen();
     }
 
@@ -43,6 +45,20 @@ public class DisplayScreen {
             throw new RuntimeException(e);
         }
         return workerList;
+    }
+
+    private List<Room> loadRooms() {
+        List<Room> rooms = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            rooms.add(new Room.StandardRoom(i));
+        }
+        for (int i = 11; i <= 20; i++) {
+            rooms.add(new Room.ExecutiveRoom(i));
+        }
+        for (int i = 21; i <= 30; i++) {
+            rooms.add(new Room.SuiteRoom(i));
+        }
+        return rooms;
     }
 
     private void showLoginScreen() {
@@ -189,15 +205,19 @@ public class DisplayScreen {
         JButton roomPanelButton = new JButton("Room Panel");
         JButton makeReservationButton = new JButton("Make Reservation");
         JButton groupReservationButton = new JButton("Make Group Reservation");
-        JButton removeReservationButton = new JButton("Remove Reservation"); // New button
+        JButton removeReservationButton = new JButton("Remove Reservation");
         JButton changeReservationButton = new JButton("Change Reservation");
+        JButton requestPanelButton = new JButton("Show Request Panel");
+        JButton roomServiceRequestButton = new JButton("Room Service Request"); // New button
 
         actionPanel.add(calendarButton);
         actionPanel.add(roomPanelButton);
         actionPanel.add(makeReservationButton);
         actionPanel.add(groupReservationButton);
-        actionPanel.add(removeReservationButton); // Add new button to panel
+        actionPanel.add(removeReservationButton);
         actionPanel.add(changeReservationButton);
+        actionPanel.add(requestPanelButton);
+        actionPanel.add(roomServiceRequestButton); // Add new button to panel
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -234,7 +254,7 @@ public class DisplayScreen {
             }
         });
 
-        removeReservationButton.addActionListener(new ActionListener() { // Action listener for new button
+        removeReservationButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to remove:");
@@ -248,7 +268,8 @@ public class DisplayScreen {
                 }
             }
         });
-        changeReservationButton.addActionListener(new ActionListener() { // Action listener for new button
+
+        changeReservationButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to change:");
@@ -268,6 +289,28 @@ public class DisplayScreen {
                         }
                     }
                 }
+            }
+        });
+
+        requestPanelButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFrame requestFrame = new JFrame("Request Panel");
+                requestFrame.setSize(800, 600);
+                requestFrame.setLocationRelativeTo(null);
+                requestFrame.getContentPane().add(new RoomServiceRequestPanel(roomService));
+                requestFrame.setVisible(true);
+            }
+        });
+
+        roomServiceRequestButton.addActionListener(new ActionListener() { // Action listener for new button
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFrame roomServiceRequestFrame = new JFrame("Room Service Request Panel");
+                roomServiceRequestFrame.setSize(800, 600);
+                roomServiceRequestFrame.setLocationRelativeTo(null);
+                roomServiceRequestFrame.getContentPane().add(new RoomServiceRequestPanel(roomService));
+                roomServiceRequestFrame.setVisible(true);
             }
         });
     }

@@ -113,6 +113,7 @@ public class RoomPanel extends JPanel {
                 if (isOccupiedToday) {
                     roomButton.setBackground(Color.RED);
                     roomButton.setEnabled(false); // Disable button for reserved rooms
+                    roomButton.setToolTipText(getGuestInfo(roomNumber)); // Set tooltip with guest info
                 } else if (notifyRoomsToBeEmptied.contains(roomNumber)) {
                     roomButton.setBackground(Color.ORANGE);
                     roomButton.setEnabled(true); // Enable button for rooms to be emptied today
@@ -122,6 +123,37 @@ public class RoomPanel extends JPanel {
                 }
             }
         }
+    }
+
+    private String getGuestInfo(int roomNumber) {
+        StringBuilder guestInfo = new StringBuilder("<html>");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Date today = new Date();
+        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                Date arrivalDate = dateFormat.parse(parts[4]);
+                Date departureDate = dateFormat.parse(parts[5]);
+                int fileRoomNumber = Integer.parseInt(parts[0]);
+                if (fileRoomNumber == roomNumber && !today.before(arrivalDate) && !today.after(departureDate)) {
+                    guestInfo.append("<b>Name:</b> ").append(parts[2]).append("<br>");
+                    guestInfo.append("<b>Surname:</b> ").append(parts[3]).append("<br>");
+                    guestInfo.append("<b>Reservation ID:</b> ").append(parts[1]).append("<br>");
+                    guestInfo.append("<b>Arrival Date:</b> ").append(parts[4]).append("<br>");
+                    guestInfo.append("<b>Departure Date:</b> ").append(parts[5]).append("<br>");
+                    guestInfo.append("<b>PESEL Number:</b> ").append(parts[7]).append("<br>");
+                    guestInfo.append("<b>Gender:</b> ").append(parts[6]).append("<br><br>");
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+
+        guestInfo.append("</html>");
+        return guestInfo.toString();
     }
 
     private void openMakeReservationPanel(int roomNumber) {
@@ -137,6 +169,13 @@ public class RoomPanel extends JPanel {
             reservationFrame.getContentPane().add(new MakeReservationPanel(roomNumber));
             reservationFrame.setLocationRelativeTo(null);
             reservationFrame.setVisible(true);
+        }
+    }
+    public void updateRoomStatus(int roomNumber, boolean isReserved) {
+        JButton roomButton = roomButtons.get(roomNumber);
+        if (roomButton != null) {
+            roomButton.setBackground(isReserved ? Color.RED : Color.GREEN);
+            roomButton.setEnabled(!isReserved);
         }
     }
 }
