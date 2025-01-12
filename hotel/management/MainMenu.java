@@ -35,10 +35,8 @@ public class MainMenu {
         adminLoginButton.setFont(buttonFont);
         normalLoginButton.setFont(buttonFont);
 
-
         adminLoginButton.setPreferredSize(new Dimension(200, 50));
         normalLoginButton.setPreferredSize(new Dimension(200, 50));
-
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -50,8 +48,6 @@ public class MainMenu {
         gbc.gridy = 1;
         backgroundPanel.add(normalLoginButton, gbc);
 
-
-
         frame.add(backgroundPanel);
         frame.setVisible(true);
 
@@ -59,16 +55,21 @@ public class MainMenu {
             @Override
             public void actionPerformed(ActionEvent e) {
                 frame.dispose();
-                new DisplayScreen();
+                new DisplayScreen(false);
             }
         });
 
-
+        adminLoginButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                frame.dispose();
+                new DisplayScreen(true);
+            }
+        });
     }
 
     public static void main(String[] args) {
-        try
-        {
+        try {
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     UIManager.setLookAndFeel(info.getClassName());

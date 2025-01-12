@@ -12,9 +12,13 @@ import java.util.List;
 
 public class DisplayScreen {
     private List<Worker> workers;
+    private List<Admin> admins;
+    private boolean isAdminLogin;
 
-    public DisplayScreen() {
+    public DisplayScreen(boolean isAdminLogin) {
+        this.isAdminLogin = isAdminLogin;
         workers = loadWorkers("workers.txt");
+        admins = loadAdmins("admins.txt");
         showLoginScreen();
     }
 
@@ -39,6 +43,28 @@ public class DisplayScreen {
             throw new RuntimeException(e);
         }
         return workerList;
+    }
+
+    private List<Admin> loadAdmins(String fileName) {
+        List<Admin> adminList = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(" ");
+                if (parts.length == 5) {
+                    String firstName = parts[0];
+                    String lastName = parts[1];
+                    int age = Integer.parseInt(parts[2]);
+                    int adminId = Integer.parseInt(parts[3]);
+                    String password = parts[4];
+                    Admin admin = new Admin(firstName, lastName, age, password, adminId);
+                    adminList.add(admin);
+                }
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return adminList;
     }
 
     private void showLoginScreen() {
@@ -136,15 +162,26 @@ public class DisplayScreen {
             public void actionPerformed(ActionEvent e) {
                 String idInput = idField.getText().trim();
                 String passwordInput = new String(passwordField.getPassword()).trim();
-                Worker validWorker = validateCredentials(idInput, passwordInput);
-
-                if (validWorker != null) {
-                    frame.dispose();
-                    showWelcomeScreen(validWorker);
+                if (isAdminLogin) {
+                    Admin validAdmin = validateAdminCredentials(idInput, passwordInput);
+                    if (validAdmin != null) {
+                        frame.dispose();
+                        showAdminScreen(validAdmin);
+                    } else {
+                        messageLabel.setText("Invalid Admin ID/Password");
+                        idField.setText("");
+                        passwordField.setText("");
+                    }
                 } else {
-                    messageLabel.setText("Invalid ID/Password");
-                    idField.setText("");
-                    passwordField.setText("");
+                    Worker validWorker = validateWorkerCredentials(idInput, passwordInput);
+                    if (validWorker != null) {
+                        frame.dispose();
+                        showWelcomeScreen(validWorker);
+                    } else {
+                        messageLabel.setText("Invalid Worker ID/Password");
+                        idField.setText("");
+                        passwordField.setText("");
+                    }
                 }
             }
         };
@@ -154,12 +191,26 @@ public class DisplayScreen {
         passwordField.addActionListener(loginAction);
     }
 
-    private Worker validateCredentials(String idInput, String passwordInput) {
+    private Worker validateWorkerCredentials(String idInput, String passwordInput) {
         try {
             int workerID = Integer.parseInt(idInput);
             for (Worker worker : workers) {
                 if (worker.getWorkerID() == workerID && worker.getPassword().equals(passwordInput)) {
                     return worker;
+                }
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return null;
+    }
+
+    private Admin validateAdminCredentials(String idInput, String passwordInput) {
+        try {
+            int adminID = Integer.parseInt(idInput);
+            for (Admin admin : admins) {
+                if (admin.getAdminID() == adminID && admin.getPassword().equals(passwordInput)) {
+                    return admin;
                 }
             }
         } catch (NumberFormatException e) {
@@ -246,7 +297,44 @@ public class DisplayScreen {
         groupReservationDialog.setVisible(true);
     }
 
+
+    private void showAdminScreen(Admin admin) {
+        JFrame adminFrame = new JFrame("Admin Panel");
+        adminFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        adminFrame.setSize(600, 400);
+        adminFrame.setLocationRelativeTo(null);
+
+        JLabel adminLabel = new JLabel("Welcome, " + admin.getFirstName(), SwingConstants.CENTER);
+        adminLabel.setFont(new Font("Bodoni MT", Font.BOLD, 24));
+        adminFrame.add(adminLabel, BorderLayout.NORTH);
+
+        JPanel adminPanel = new JPanel();
+        adminPanel.setLayout(new FlowLayout());
+
+        JButton manageWorkersButton = new JButton("Manage Workers");
+        JButton viewReportsButton = new JButton("View Reports");
+        adminPanel.add(manageWorkersButton);
+        adminPanel.add(viewReportsButton);
+
+        adminFrame.add(adminPanel, BorderLayout.CENTER);
+        adminFrame.setVisible(true);
+
+        manageWorkersButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new ManageWorkersScreen(workers);
+            }
+        });
+
+        viewReportsButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                // Implement view reports functionality
+            }
+        });
+    }
+
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(DisplayScreen::new);
+        SwingUtilities.invokeLater(() -> new DisplayScreen(false));
     }
 }

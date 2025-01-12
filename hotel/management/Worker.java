@@ -22,5 +22,10 @@ public class Worker extends Person {
     public void setPassword(String password) {this.password = password;}
 
     public void setWorkerID(int workerID) {this.workerID = workerID;}
+
+    @Override
+    public String toString() {
+        return getFirstName() + " " + getLastName() + " (ID: " + workerID + ")";
+    }
 }
 
