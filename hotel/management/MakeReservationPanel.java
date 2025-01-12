@@ -186,28 +186,7 @@ public class MakeReservationPanel extends MakeReservation {
     }
 
     private void populateRoomNumbers() {
-        roomNumberComboBox.removeAllItems();
-        String roomType = (String) roomTypeComboBox.getSelectedItem();
-        String arrivalDateText = arrivalDateField.getText();
-        String departureDateText = departureDateField.getText();
-
-        if (arrivalDateText.isEmpty() || departureDateText.isEmpty()) {
-            return; // Do not attempt to parse dates if fields are empty
-        }
-
-        try {
-            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateText);
-            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateText);
-            List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
-            for (int roomNumber : availableRooms) {
-                roomNumberComboBox.addItem(roomNumber);
-            }
-            if (selectedRoomNumber != null && availableRooms.contains(selectedRoomNumber)) {
-                roomNumberComboBox.setSelectedItem(selectedRoomNumber);
-            }
-        } catch (ParseException e) {
-            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
-        }
+        populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber);
     }
 
 
@@ -216,45 +195,6 @@ public class MakeReservationPanel extends MakeReservation {
     }
 
     private void makeReservation() {
-        try {
-            String firstName = nameField.getText();
-            String lastName = surnameField.getText();
-            int age = Integer.parseInt(ageField.getText());
-            String gender = (String) genderComboBox.getSelectedItem();
-            Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateField.getText());
-            Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateField.getText());
-            String peselNumber = peselField.getText();
-            String roomType = (String) roomTypeComboBox.getSelectedItem();
-            int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
-            String reservationID = UUID.randomUUID().toString();
-
-            // Validate inputs
-            validateInputs(firstName, lastName, age, peselNumber);
-            validateDates(arrivalDate, departureDate);
-
-            // Check if the room is free on the selected dates
-            if (!Room.isRoomFreeOnDate(roomNumber, arrivalDate, departureDate)) {
-                List<Integer> availableRooms = getAvailableRooms(arrivalDate, departureDate, roomType);
-                String message = "Room is already reserved for the selected dates.";
-                if (!availableRooms.isEmpty()) {
-                    message += " Available room(s): " + availableRooms;
-                }
-                JOptionPane.showMessageDialog(this, message, "Reservation Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
-            saveReservation(roomNumber, guest);
-
-            JOptionPane.showMessageDialog(this, "Reservation created successfully!");
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
-        } catch (ParseException e) {
-            JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
-        }
+        makeReservation(nameField, surnameField, ageField, genderComboBox, arrivalDateField, departureDateField, peselField, roomTypeComboBox, roomNumberComboBox);
     }
 }

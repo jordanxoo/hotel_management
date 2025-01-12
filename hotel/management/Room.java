@@ -10,6 +10,7 @@ import java.text.SimpleDateFormat;
 public abstract class Room {
     protected int roomNumber;
     protected boolean isReserved;
+    protected Minibar minibar;
 
     public Room(int roomNumber) {
         this.roomNumber = roomNumber;
@@ -58,14 +59,27 @@ public abstract class Room {
         return true;
     }
 
+    public static class Minibar {
+        private String type;
+
+        public Minibar(String type) {
+            this.type = type;
+        }
+
+        public String getType() {
+            return type;
+        }
+    }
+
     public static class StandardRoom extends Room {
         public StandardRoom(int roomNumber) {
             super(roomNumber);
+            this.minibar = new Minibar("Standard");
         }
 
         @Override
         public String getDescription() {
-            return "Standard Room - Room No. " + roomNumber;
+            return "Standard Room - Room No. " + roomNumber + " with " + minibar.getType() + " minibar";
         }
 
         @Override
@@ -77,11 +91,12 @@ public abstract class Room {
     public static class ExecutiveRoom extends Room {
         public ExecutiveRoom(int roomNumber) {
             super(roomNumber);
+            this.minibar = new Minibar("Exclusive");
         }
 
         @Override
         public String getDescription() {
-            return "Executive Room - Room No. " + roomNumber;
+            return "Executive Room - Room No. " + roomNumber + " with " + minibar.getType() + " minibar";
         }
 
         @Override
@@ -93,11 +108,12 @@ public abstract class Room {
     public static class SuiteRoom extends Room {
         public SuiteRoom(int roomNumber) {
             super(roomNumber);
+            this.minibar = new Minibar("All Inclusive");
         }
 
         @Override
         public String getDescription() {
-            return "Suite Room - Room No. " + roomNumber;
+            return "Suite Room - Room No. " + roomNumber + " with " + minibar.getType() + " minibar";
         }
 
         @Override

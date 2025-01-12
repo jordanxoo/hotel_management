@@ -7,18 +7,23 @@ import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class DisplayScreen {
     private List<Worker> workers;
     private List<Admin> admins;
     private boolean isAdminLogin;
+    private RoomService roomService;
 
     public DisplayScreen(boolean isAdminLogin) {
         this.isAdminLogin = isAdminLogin;
         workers = loadWorkers("workers.txt");
         admins = loadAdmins("admins.txt");
+        roomService = new RoomService(loadRooms());
         showLoginScreen();
     }
 
@@ -65,6 +70,20 @@ public class DisplayScreen {
             throw new RuntimeException(e);
         }
         return adminList;
+    }
+
+    private List<Room> loadRooms() {
+        List<Room> rooms = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            rooms.add(new Room.StandardRoom(i));
+        }
+        for (int i = 11; i <= 20; i++) {
+            rooms.add(new Room.ExecutiveRoom(i));
+        }
+        for (int i = 21; i <= 30; i++) {
+            rooms.add(new Room.SuiteRoom(i));
+        }
+        return rooms;
     }
 
     private void showLoginScreen() {
@@ -236,10 +255,17 @@ public class DisplayScreen {
         JButton roomPanelButton = new JButton("Room Panel");
         JButton makeReservationButton = new JButton("Make Reservation");
         JButton groupReservationButton = new JButton("Make Group Reservation");
+        JButton removeReservationButton = new JButton("Remove Reservation");
+        JButton changeReservationButton = new JButton("Change Reservation");
+        JButton roomServiceRequestButton = new JButton("Room Service Request");
+
         actionPanel.add(calendarButton);
         actionPanel.add(roomPanelButton);
         actionPanel.add(makeReservationButton);
         actionPanel.add(groupReservationButton);
+        actionPanel.add(removeReservationButton);
+        actionPanel.add(changeReservationButton);
+        actionPanel.add(roomServiceRequestButton);
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -273,6 +299,56 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new CalendarScreen();
+            }
+        });
+
+        removeReservationButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to remove:");
+                if (reservationID != null && !reservationID.trim().isEmpty()) {
+                    MakeReservation makeReservation = new MakeReservation() {}; // Create an instance of MakeReservation
+                    if (makeReservation.confirmReservationRemoval(reservationID)) {
+                        makeReservation.removeReservation(reservationID);
+                    } else {
+                        JOptionPane.showMessageDialog(welcomeFrame, "Reservation was not removed.", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                }
+            }
+        });
+
+        changeReservationButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to change:");
+                if (reservationID != null && !reservationID.trim().isEmpty()) {
+                    String newArrivalDateStr = JOptionPane.showInputDialog("Enter new arrival date (yyyy-MM-dd):");
+                    String newDepartureDateStr = JOptionPane.showInputDialog("Enter new departure date (yyyy-MM-dd):");
+                    String newRoomType = JOptionPane.showInputDialog("Enter new room type (Single, Double, Suite):");
+
+                    if (newArrivalDateStr != null && newDepartureDateStr != null && newRoomType != null) {
+                        try {
+                            Date newArrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(newArrivalDateStr);
+                            Date newDepartureDate = new SimpleDateFormat("yyyy-MM-dd").parse(newDepartureDateStr);
+                            MakeReservation makeReservation = new MakeReservation() {};
+                            makeReservation.changeReservation(reservationID, newArrivalDate, newDepartureDate, newRoomType);
+                        } catch (ParseException ex) {
+                            JOptionPane.showMessageDialog(welcomeFrame, "Invalid date format. Please use yyyy-MM-dd.", "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+            }
+        });
+
+
+        roomServiceRequestButton.addActionListener(new ActionListener() { // Action listener for new button
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFrame roomServiceRequestFrame = new JFrame("Room Service Request Panel");
+                roomServiceRequestFrame.setSize(800, 600);
+                roomServiceRequestFrame.setLocationRelativeTo(null);
+                roomServiceRequestFrame.getContentPane().add(new RoomServiceRequestPanel(roomService));
+                roomServiceRequestFrame.setVisible(true);
             }
         });
     }

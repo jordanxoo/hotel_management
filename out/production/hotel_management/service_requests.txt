@@ -1,0 +1,1 @@
+RSR[ RoomN=14, requestType=d, status=Pending date= 2025-01-02 ]
