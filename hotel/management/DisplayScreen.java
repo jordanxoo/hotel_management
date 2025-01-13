@@ -167,10 +167,30 @@ public class DisplayScreen {
         gbc.anchor = GridBagConstraints.CENTER;
         backgroundPanel.add(loginButton, gbc);
 
+        JButton backButton = new JButton("Back");
+        backButton.setFont(new Font("Bodoni MT", Font.BOLD, 18));
+        backButton.setBackground(new Color(51, 153, 255));
+        backButton.setForeground(Color.WHITE);
+        backButton.setFocusPainted(false);
+        backButton.setPreferredSize(new Dimension(150, 40));
+
+        backButton.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                backButton.setBackground(new Color(30, 130, 230));
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                backButton.setBackground(new Color(51, 153, 255));
+            }
+        });
+
+        gbc.gridy = 3;
+        backgroundPanel.add(backButton, gbc);
+
         JLabel messageLabel = new JLabel();
         messageLabel.setForeground(Color.RED);
         gbc.gridx = 1;
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         backgroundPanel.add(messageLabel, gbc);
 
         frame.add(backgroundPanel, BorderLayout.CENTER);
@@ -208,6 +228,14 @@ public class DisplayScreen {
         loginButton.addActionListener(loginAction);
         idField.addActionListener(loginAction);
         passwordField.addActionListener(loginAction);
+
+        backButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                frame.dispose();
+                new MainMenu();
+            }
+        });
     }
 
     private Worker validateWorkerCredentials(String idInput, String passwordInput) {
