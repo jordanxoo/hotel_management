@@ -1,10 +1,12 @@
+// RoomPanel.java
 package hotel.management;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.io.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -21,65 +23,6 @@ public class RoomPanel extends JPanel {
         roomButtons = new HashMap<>();
         initializeRooms();
         initializePanel();
-    }
-
-    private void initializeRooms() {
-        for (int i = 1; i <= 10; i++) {
-            if (floorNumber == 1) {
-                rooms.add(new Room.StandardRoom(i));
-            } else if (floorNumber == 2) {
-                rooms.add(new Room.ExecutiveRoom(i + 10));
-            } else if (floorNumber == 3) {
-                rooms.add(new Room.SuiteRoom(i + 20));
-            }
-        }
-    }
-
-    private void initializePanel() {
-        setLayout(new GridLayout(2, 5));
-        for (Room room : rooms) {
-            JButton roomButton = new JButton("Room " + room.getRoomNumber());
-            roomButton.setBackground(room.isReserved() ? Color.RED : Color.GREEN);
-            roomButton.setToolTipText(room.getDescription() + " | Price: $" + room.getPrice());
-
-            // Add action listener for reservation handling
-            roomButton.addActionListener(e -> openMakeReservationPanel(room.getRoomNumber()));
-
-            // Add room button to the panel and store it in the roomButtons map
-            add(roomButton);
-            roomButtons.put(room.getRoomNumber(), roomButton);
-        }
-
-        // Check for rooms that should be emptied today
-        checkRoomsForToday();
-    }
-
-    private void checkRoomsForToday() {
-        Date today = new Date();
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        Set<Integer> occupiedRooms = new HashSet<>();
-        Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
-
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                int roomNumber = Integer.parseInt(parts[0]);
-                Date arrivalDate = dateFormat.parse(parts[4]);
-                Date departureDate = dateFormat.parse(parts[5]);
-
-                if (!today.before(arrivalDate) && !today.after(departureDate)) {
-                    occupiedRooms.add(roomNumber);
-                }
-                if (departureDate.equals(today)) {
-                    notifyRoomsToBeEmptied.add(roomNumber);
-                }
-            }
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
-        }
-
-        updateRoomColors(occupiedRooms, notifyRoomsToBeEmptied);
     }
 
     public void updateRoomColors(Set<Integer> occupiedRooms, Set<Integer> notifyRoomsToBeEmptied) {
@@ -115,14 +58,72 @@ public class RoomPanel extends JPanel {
                     roomButton.setEnabled(false); // Disable button for reserved rooms
                     roomButton.setToolTipText(getGuestInfo(roomNumber)); // Set tooltip with guest info
                 } else if (notifyRoomsToBeEmptied.contains(roomNumber)) {
-                    roomButton.setBackground(Color.ORANGE);
+                    roomButton.setBackground(Color.BLACK);
                     roomButton.setEnabled(true); // Enable button for rooms to be emptied today
+                    addRemoveReservationListener(roomButton, roomNumber); // Add listener for removing reservation
                 } else {
                     roomButton.setBackground(Color.GREEN);
                     roomButton.setEnabled(true); // Enable button for available rooms
                 }
             }
         }
+    }
+
+    private void initializeRooms() {
+        for (int i = 1; i <= 10; i++) {
+            if (floorNumber == 1) {
+                rooms.add(new Room.StandardRoom(i));
+            } else if (floorNumber == 2) {
+                rooms.add(new Room.ExecutiveRoom(i + 10));
+            } else if (floorNumber == 3) {
+                rooms.add(new Room.SuiteRoom(i + 20));
+            }
+        }
+    }
+
+    private void initializePanel() {
+        setLayout(new GridLayout(2, 5));
+        for (Room room : rooms) {
+            JButton roomButton = new JButton("Room " + room.getRoomNumber());
+            roomButton.setToolTipText(room.getDescription() + " | Price: $" + room.getPrice());
+
+            // Add action listener for reservation handling
+            roomButton.addActionListener(e -> openMakeReservationPanel(room.getRoomNumber()));
+
+            // Add room button to the panel and store it in the roomButtons map
+            add(roomButton);
+            roomButtons.put(room.getRoomNumber(), roomButton);
+        }
+
+        // Check for rooms that should be emptied today
+        checkRoomsForToday();
+    }
+
+    private void checkRoomsForToday() {
+        Date today = new Date();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Set<Integer> occupiedRooms = new HashSet<>();
+        Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                int roomNumber = Integer.parseInt(parts[0]);
+                Date departureDate = dateFormat.parse(parts[5]);
+
+                if (departureDate.equals(dateFormat.parse(dateFormat.format(today)))) {
+                    System.out.println("Room " + roomNumber + " should be emptied today.");
+                    notifyRoomsToBeEmptied.add(roomNumber);
+                } else if (!today.before(departureDate)) {
+                    occupiedRooms.add(roomNumber);
+                }
+            }
+        } catch (IOException | ParseException e) {
+            e.printStackTrace();
+        }
+
+        updateRoomColors(occupiedRooms, notifyRoomsToBeEmptied);
     }
 
     private String getGuestInfo(int roomNumber) {
@@ -159,23 +160,82 @@ public class RoomPanel extends JPanel {
     private void openMakeReservationPanel(int roomNumber) {
         if (floorNumber == 2 || floorNumber == 3) {
             JDialog reservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
-            reservationDialog.setSize(1000, 700);
+            reservationDialog.setSize(1200, 800);
             reservationDialog.setLocationRelativeTo(null);
             reservationDialog.add(new MultiPersonReservationPanel());
             reservationDialog.setVisible(true);
         } else {
             JFrame reservationFrame = new JFrame("Make Reservation");
-            reservationFrame.setSize(1000, 700);
+            reservationFrame.setSize(1200, 800);
             reservationFrame.getContentPane().add(new MakeReservationPanel(roomNumber));
             reservationFrame.setLocationRelativeTo(null);
             reservationFrame.setVisible(true);
         }
     }
+
     public void updateRoomStatus(int roomNumber, boolean isReserved) {
         JButton roomButton = roomButtons.get(roomNumber);
         if (roomButton != null) {
             roomButton.setBackground(isReserved ? Color.RED : Color.GREEN);
             roomButton.setEnabled(!isReserved);
         }
+    }
+
+    private void addRemoveReservationListener(JButton roomButton, int roomNumber) {
+        for (MouseListener listener : roomButton.getMouseListeners()) {
+            if (listener instanceof RemoveReservationListener) {
+                return; // Listener already added
+            }
+        }
+        roomButton.addMouseListener(new RemoveReservationListener(roomNumber));
+    }
+
+    private class RemoveReservationListener extends MouseAdapter {
+        private final int roomNumber;
+
+        public RemoveReservationListener(int roomNumber) {
+            this.roomNumber = roomNumber;
+        }
+
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            if (SwingUtilities.isRightMouseButton(e)) {
+                int confirm = JOptionPane.showConfirmDialog(null, "Do you want to remove the reservation for Room " + roomNumber + "?", "Remove Reservation", JOptionPane.YES_NO_OPTION);
+                if (confirm == JOptionPane.YES_OPTION) {
+                    removeReservation(roomNumber);
+                }
+            }
+        }
+    }
+
+    private void removeReservation(int roomNumber) {
+        File inputFile = new File("reservations.txt");
+        File tempFile = new File("reservations_temp.txt");
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
+             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                int fileRoomNumber = Integer.parseInt(parts[0]);
+                if (fileRoomNumber != roomNumber) {
+                    writer.write(line);
+                    writer.newLine();
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        if (!inputFile.delete()) {
+            System.out.println("Could not delete file");
+            return;
+        }
+        if (!tempFile.renameTo(inputFile)) {
+            System.out.println("Could not rename file");
+        }
+
+        // Update room colors after removing the reservation
+        checkRoomsForToday();
     }
 }

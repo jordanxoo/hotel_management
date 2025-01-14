@@ -315,7 +315,7 @@ public class DisplayScreen {
 
     private void openGroupReservationDialog() {
         JDialog groupReservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
-        groupReservationDialog.setSize(1200, 800);
+        groupReservationDialog.setSize(1600, 800);
         groupReservationDialog.setLocationRelativeTo(null);
 
         MultiPersonReservationPanel multiPersonReservationPanel = new MultiPersonReservationPanel();

@@ -56,9 +56,10 @@ public class RoomPanelScreen extends JPanel {
                 int roomNumber = Integer.parseInt(parts[0]);
                 Date departureDate = dateFormat.parse(parts[5]);
 
-                occupiedRooms.add(roomNumber);
-                if (departureDate.equals(today)) {
+                if (dateFormat.format(departureDate).equals(dateFormat.format(today))) {
                     notifyRoomsToBeEmptied.add(roomNumber);
+                } else if (!today.before(departureDate)) {
+                    occupiedRooms.add(roomNumber);
                 }
             }
         } catch (IOException | ParseException e) {
