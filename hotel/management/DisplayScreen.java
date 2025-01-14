@@ -286,6 +286,7 @@ public class DisplayScreen {
         JButton removeReservationButton = new JButton("Remove Reservation");
         JButton changeReservationButton = new JButton("Change Reservation");
         JButton roomServiceRequestButton = new JButton("Room Service Request");
+        JButton viewReservationsButton = new JButton("View Reservations"); // New button
 
         actionPanel.add(calendarButton);
         actionPanel.add(roomPanelButton);
@@ -294,6 +295,7 @@ public class DisplayScreen {
         actionPanel.add(removeReservationButton);
         actionPanel.add(changeReservationButton);
         actionPanel.add(roomServiceRequestButton);
+        actionPanel.add(viewReservationsButton); // Add new button to panel
 
         welcomeFrame.add(actionPanel, BorderLayout.CENTER);
         welcomeFrame.setVisible(true);
@@ -368,7 +370,6 @@ public class DisplayScreen {
             }
         });
 
-
         roomServiceRequestButton.addActionListener(new ActionListener() { // Action listener for new button
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -377,6 +378,17 @@ public class DisplayScreen {
                 roomServiceRequestFrame.setLocationRelativeTo(null);
                 roomServiceRequestFrame.getContentPane().add(new RoomServiceRequestPanel(roomService));
                 roomServiceRequestFrame.setVisible(true);
+            }
+        });
+
+        viewReservationsButton.addActionListener(new ActionListener() { // Action listener for new button
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFrame viewReservationsFrame = new JFrame("View Reservations");
+                viewReservationsFrame.setSize(800, 600);
+                viewReservationsFrame.setLocationRelativeTo(null);
+                viewReservationsFrame.getContentPane().add(new ViewReservationsPanel());
+                viewReservationsFrame.setVisible(true);
             }
         });
     }
