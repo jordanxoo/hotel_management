@@ -1,3 +1,4 @@
+// DisplayScreen.java
 package hotel.management;
 
 import javax.swing.*;
@@ -18,6 +19,7 @@ public class DisplayScreen {
     private List<Admin> admins;
     private boolean isAdminLogin;
     private RoomService roomService;
+    private AnalogClockPanel clockPanel;
 
     public DisplayScreen(boolean isAdminLogin) {
         this.isAdminLogin = isAdminLogin;
@@ -62,6 +64,7 @@ public class DisplayScreen {
                     int age = Integer.parseInt(parts[2]);
                     int adminId = Integer.parseInt(parts[3]);
                     String password = parts[4];
+
                     Admin admin = new Admin(firstName, lastName, age, password, adminId);
                     adminList.add(admin);
                 }
@@ -89,7 +92,7 @@ public class DisplayScreen {
     private void showLoginScreen() {
         JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1000, 750);
+        frame.setSize(800, 600); // Reduced window size
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
 
@@ -150,7 +153,7 @@ public class DisplayScreen {
         loginButton.setBackground(new Color(51, 153, 255));
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
-        loginButton.setPreferredSize(new Dimension(150, 40));
+        loginButton.setPreferredSize(new Dimension(200, 50)); // Increased button size
 
         loginButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
@@ -172,7 +175,7 @@ public class DisplayScreen {
         backButton.setBackground(new Color(51, 153, 255));
         backButton.setForeground(Color.WHITE);
         backButton.setFocusPainted(false);
-        backButton.setPreferredSize(new Dimension(150, 40));
+        backButton.setPreferredSize(new Dimension(200, 50)); // Increased button size
 
         backButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
@@ -202,24 +205,20 @@ public class DisplayScreen {
                 String idInput = idField.getText().trim();
                 String passwordInput = new String(passwordField.getPassword()).trim();
                 if (isAdminLogin) {
-                    Admin validAdmin = validateAdminCredentials(idInput, passwordInput);
-                    if (validAdmin != null) {
+                    Admin admin = validateAdminCredentials(idInput, passwordInput);
+                    if (admin != null) {
                         frame.dispose();
-                        showAdminScreen(validAdmin);
+                        showAdminScreen(admin);
                     } else {
-                        messageLabel.setText("Invalid Admin ID/Password");
-                        idField.setText("");
-                        passwordField.setText("");
+                        messageLabel.setText("Invalid ID or Password");
                     }
                 } else {
-                    Worker validWorker = validateWorkerCredentials(idInput, passwordInput);
-                    if (validWorker != null) {
+                    Worker worker = validateWorkerCredentials(idInput, passwordInput);
+                    if (worker != null) {
                         frame.dispose();
-                        showWelcomeScreen(validWorker);
+                        showWelcomeScreen(worker);
                     } else {
-                        messageLabel.setText("Invalid Worker ID/Password");
-                        idField.setText("");
-                        passwordField.setText("");
+                        messageLabel.setText("Invalid ID or Password");
                     }
                 }
             }
@@ -269,7 +268,7 @@ public class DisplayScreen {
     private void showWelcomeScreen(Worker worker) {
         JFrame welcomeFrame = new JFrame("Welcome to Hotel Management!");
         welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        welcomeFrame.setSize(600, 400);
+        welcomeFrame.setSize(800, 600); // Reduced window size
         welcomeFrame.setLocationRelativeTo(null);
 
         JLabel welcomeLabel = new JLabel("Welcome, " + worker.getFirstName() + " " + worker.getLastName(), SwingConstants.CENTER);
@@ -277,7 +276,13 @@ public class DisplayScreen {
         welcomeFrame.add(welcomeLabel, BorderLayout.NORTH);
 
         JPanel actionPanel = new JPanel();
-        actionPanel.setLayout(new FlowLayout());
+        actionPanel.setLayout(new GridBagLayout());
+        actionPanel.setOpaque(false); // Make the action panel transparent
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
 
         JButton calendarButton = new JButton("Open Calendar");
         JButton roomPanelButton = new JButton("Room Panel");
@@ -286,18 +291,57 @@ public class DisplayScreen {
         JButton removeReservationButton = new JButton("Remove Reservation");
         JButton changeReservationButton = new JButton("Change Reservation");
         JButton roomServiceRequestButton = new JButton("Room Service Request");
-        JButton viewReservationsButton = new JButton("View Reservations"); // New button
+        JButton viewReservationsButton = new JButton("View Reservations");
 
-        actionPanel.add(calendarButton);
-        actionPanel.add(roomPanelButton);
-        actionPanel.add(makeReservationButton);
-        actionPanel.add(groupReservationButton);
-        actionPanel.add(removeReservationButton);
-        actionPanel.add(changeReservationButton);
-        actionPanel.add(roomServiceRequestButton);
-        actionPanel.add(viewReservationsButton); // Add new button to panel
+        Dimension buttonSize = new Dimension(200, 50); // Increased button size
+        calendarButton.setPreferredSize(buttonSize);
+        roomPanelButton.setPreferredSize(buttonSize);
+        makeReservationButton.setPreferredSize(buttonSize);
+        groupReservationButton.setPreferredSize(buttonSize);
+        removeReservationButton.setPreferredSize(buttonSize);
+        changeReservationButton.setPreferredSize(buttonSize);
+        roomServiceRequestButton.setPreferredSize(buttonSize);
+        viewReservationsButton.setPreferredSize(buttonSize);
 
-        welcomeFrame.add(actionPanel, BorderLayout.CENTER);
+        actionPanel.add(calendarButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(roomPanelButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(makeReservationButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(groupReservationButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(removeReservationButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(changeReservationButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(roomServiceRequestButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(viewReservationsButton, gbc);
+
+        welcomeFrame.add(actionPanel, BorderLayout.WEST);
+
+        // Add analog clock panel to the top-right corner
+        clockPanel = new AnalogClockPanel();
+        clockPanel.setOpaque(false); // Make the clock panel transparent
+        welcomeFrame.add(clockPanel, BorderLayout.EAST);
+
+        // Set background image
+        JPanel backgroundPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                ImageIcon imageIcon = new ImageIcon("background.jpg");
+                Image image = imageIcon.getImage();
+                g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+        backgroundPanel.setLayout(new BorderLayout());
+        backgroundPanel.add(welcomeLabel, BorderLayout.NORTH);
+        backgroundPanel.add(actionPanel, BorderLayout.WEST);
+        backgroundPanel.add(clockPanel, BorderLayout.EAST);
+
+        welcomeFrame.setContentPane(backgroundPanel);
         welcomeFrame.setVisible(true);
 
         roomPanelButton.addActionListener(new ActionListener() {
@@ -370,7 +414,7 @@ public class DisplayScreen {
             }
         });
 
-        roomServiceRequestButton.addActionListener(new ActionListener() { // Action listener for new button
+        roomServiceRequestButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 JFrame roomServiceRequestFrame = new JFrame("Room Service Request Panel");
@@ -381,7 +425,7 @@ public class DisplayScreen {
             }
         });
 
-        viewReservationsButton.addActionListener(new ActionListener() { // Action listener for new button
+        viewReservationsButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 JFrame viewReservationsFrame = new JFrame("View Reservations");
@@ -395,7 +439,7 @@ public class DisplayScreen {
 
     private void openMakeReservationDialog() {
         JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", true);
-        reservationDialog.setSize(1200, 800);
+        reservationDialog.setSize(1200, 900);
         reservationDialog.setLocationRelativeTo(null);
 
         MakeReservationPanel reservationPanel = new MakeReservationPanel();
@@ -405,14 +449,13 @@ public class DisplayScreen {
 
     private void openGroupReservationDialog() {
         JDialog groupReservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
-        groupReservationDialog.setSize(1600, 800);
+        groupReservationDialog.setSize(1200, 900);
         groupReservationDialog.setLocationRelativeTo(null);
 
         MultiPersonReservationPanel multiPersonReservationPanel = new MultiPersonReservationPanel();
         groupReservationDialog.add(multiPersonReservationPanel);
         groupReservationDialog.setVisible(true);
     }
-
 
     private void showAdminScreen(Admin admin) {
         JFrame adminFrame = new JFrame("Admin Panel");
@@ -426,6 +469,7 @@ public class DisplayScreen {
 
         JPanel adminPanel = new JPanel();
         adminPanel.setLayout(new FlowLayout());
+        adminPanel.setOpaque(false); // Make the admin panel transparent
 
         JButton manageWorkersButton = new JButton("Manage Workers");
         JButton viewReportsButton = new JButton("View Reports");
