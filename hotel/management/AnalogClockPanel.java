@@ -29,6 +29,18 @@ public class AnalogClockPanel extends JPanel {
         g2d.setColor(Color.BLACK);
         g2d.drawOval(centerX - radius, centerY - radius, 2 * radius, 2 * radius);
 
+        // Draw numbers
+        g2d.setFont(new Font("Arial", Font.BOLD, 18));
+        for (int i = 1; i <= 12; i++) {
+            double angle = Math.toRadians(i * 30 - 90);
+            int x = centerX + (int) (radius * 0.8 * Math.cos(angle));
+            int y = centerY + (int) (radius * 0.8 * Math.sin(angle));
+            String number = String.valueOf(i);
+            int numberWidth = g2d.getFontMetrics().stringWidth(number);
+            int numberHeight = g2d.getFontMetrics().getHeight();
+            g2d.drawString(number, x - numberWidth / 2, y + numberHeight / 4);
+        }
+
         // Get current time
         Calendar calendar = Calendar.getInstance();
         int hours = calendar.get(Calendar.HOUR);
