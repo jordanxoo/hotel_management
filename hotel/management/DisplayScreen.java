@@ -261,6 +261,7 @@ public class DisplayScreen {
         JButton changeReservationButton = new JButton("Change Reservation");
         JButton roomServiceRequestButton = new JButton("Room Service Request");
         JButton viewReservationsButton = new JButton("View Reservations");
+        JButton logoutButton = new JButton("Logout");
 
         Dimension buttonSize = new Dimension(200, 50);
         calendarButton.setPreferredSize(buttonSize);
@@ -271,6 +272,7 @@ public class DisplayScreen {
         changeReservationButton.setPreferredSize(buttonSize);
         roomServiceRequestButton.setPreferredSize(buttonSize);
         viewReservationsButton.setPreferredSize(buttonSize);
+        logoutButton.setPreferredSize(buttonSize);
 
         actionPanel.add(calendarButton, gbc);
         gbc.gridy++;
@@ -287,6 +289,8 @@ public class DisplayScreen {
         actionPanel.add(roomServiceRequestButton, gbc);
         gbc.gridy++;
         actionPanel.add(viewReservationsButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(logoutButton, gbc);
 
         welcomeFrame.add(actionPanel, BorderLayout.WEST);
 
@@ -402,7 +406,15 @@ public class DisplayScreen {
                 viewReservationsFrame.setVisible(true);
             }
         });
+        logoutButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                welcomeFrame.dispose();
+                new MainMenu();
+            }
+        });
     }
+
 
     private void openMakeReservationDialog() {
         JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", false); // Set modal to false
@@ -441,9 +453,12 @@ public class DisplayScreen {
         JButton manageWorkersButton = new JButton("Manage Workers");
         JButton manageAdminsButton = new JButton("Manage Admins");
         JButton viewReportsButton = new JButton("View Reports");
+        JButton logoutButton = new JButton("Logout");
+
         adminPanel.add(manageWorkersButton);
         adminPanel.add(manageAdminsButton);
         adminPanel.add(viewReportsButton);
+        adminPanel.add(logoutButton);
 
         adminFrame.add(adminPanel, BorderLayout.CENTER);
         adminFrame.setVisible(true);
@@ -466,6 +481,14 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 // Implement view reports functionality
+            }
+        });
+
+        logoutButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                adminFrame.dispose();
+                new MainMenu();
             }
         });
     }
