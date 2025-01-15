@@ -7,9 +7,7 @@ import java.awt.event.ActionListener;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
-import java.util.ArrayList;
 
 public class MakeReservationPanel extends MakeReservation {
     private JTextField nameField;
@@ -103,6 +101,13 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(arrivalDateField, gbc);
 
+        JButton arrivalDateButton = new JButton("Select Arrival Date");
+        gbc.gridx = 2;
+        gbc.gridy = 4;
+        add(arrivalDateButton, gbc);
+
+        arrivalDateButton.addActionListener(e -> openCalendar(arrivalDateField));
+
         // Row 5 - Departure Date
         JLabel departureDateLabel = new JLabel("Departure Date (yyyy-MM-dd):");
         gbc.gridx = 0;
@@ -116,9 +121,16 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(departureDateField, gbc);
 
+        JButton departureDateButton = new JButton("Select Departure Date");
+        gbc.gridx = 2;
+        gbc.gridy = 5;
+        add(departureDateButton, gbc);
+
+        departureDateButton.addActionListener(e -> openCalendar(departureDateField));
+
         // Add listeners to date fields to trigger room population
-        arrivalDateField.addActionListener(e -> populateRoomNumbers());
-        departureDateField.addActionListener(e -> populateRoomNumbers());
+        arrivalDateField.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
+        departureDateField.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
 
         // Row 6 - PESEL Number
         JLabel peselLabel = new JLabel("PESEL Number:");
@@ -141,7 +153,7 @@ public class MakeReservationPanel extends MakeReservation {
         add(roomTypeLabel, gbc);
 
         roomTypeComboBox = new JComboBox<>(new String[]{"Single", "Double", "Suite"});
-        roomTypeComboBox.addActionListener(e -> populateRoomNumbers());
+        roomTypeComboBox.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
         gbc.gridx = 1;
         gbc.gridy = 7;
         gbc.anchor = GridBagConstraints.WEST;
@@ -171,30 +183,17 @@ public class MakeReservationPanel extends MakeReservation {
         makeReservationButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                makeReservation();
+                makeReservation(nameField, surnameField, ageField, genderComboBox, arrivalDateField, departureDateField, peselField, roomTypeComboBox, roomNumberComboBox);
             }
         });
 
         // Set default room type and populate room numbers initially
         roomTypeComboBox.setSelectedItem("Single");
-        populateRoomNumbers();
-
-        // Set the selected room number if provided
-        if (selectedRoomNumber != null) {
-            roomNumberComboBox.setSelectedItem(selectedRoomNumber);
-        }
-    }
-
-    private void populateRoomNumbers() {
         populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber);
     }
 
-
-    public static List<Integer> getAvailableRooms(Date arrivalDate, Date departureDate, String roomType) {
-        return MakeReservation.getAvailableRooms(arrivalDate, departureDate, roomType);
-    }
-
-    private void makeReservation() {
-        makeReservation(nameField, surnameField, ageField, genderComboBox, arrivalDateField, departureDateField, peselField, roomTypeComboBox, roomNumberComboBox);
+    private void openCalendar(JTextField dateField) {
+        CalendarScreen calendarScreen = new CalendarScreen();
+        calendarScreen.addDateSelectionListener(date -> dateField.setText(new SimpleDateFormat("yyyy-MM-dd").format(date)));
     }
 }

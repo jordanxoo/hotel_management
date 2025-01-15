@@ -5,22 +5,23 @@ import javax.swing.table.*;
 import java.awt.*;
 import java.text.DateFormatSymbols;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class CalendarScreen {
-
-    static JFrame frameMain;
-    static JTable tableCalendar;
-    static DefaultTableModel modelCalendar;
-    static JLabel labelMonth, labelYear;
-    static JButton buttonNext, buttonPrevious;
-    static JComboBox<String> comboMonth;
-    static JComboBox<String> comboYear;
-    static Container pane;
-    static JScrollPane scrollPane;
-    static JPanel panelCalendar;
-    static int currentMonth, currentYear;
-    static int realDay, realMonth, realYear;
-    static int numDays, startOfMonth;
+    private JFrame frameMain;
+    private JTable tableCalendar;
+    private DefaultTableModel modelCalendar;
+    private JLabel labelMonth, labelYear;
+    private JButton buttonNext, buttonPrevious;
+    private JComboBox<String> comboMonth;
+    private JComboBox<String> comboYear;
+    private Container pane;
+    private JScrollPane scrollPane;
+    private JPanel panelCalendar;
+    private int currentMonth, currentYear;
+    private int realDay, realMonth, realYear;
+    private int numDays, startOfMonth;
+    private Consumer<Date> dateSelectionListener;
 
     public CalendarScreen() {
         Calendar_func();
@@ -141,6 +142,23 @@ public class CalendarScreen {
             refreshCalendar(currentMonth, currentYear);
         });
 
+        tableCalendar.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int row = tableCalendar.rowAtPoint(evt.getPoint());
+                int col = tableCalendar.columnAtPoint(evt.getPoint());
+                if (row >= 0 && col >= 0) {
+                    Object value = tableCalendar.getValueAt(row, col);
+                    if (value != null) {
+                        GregorianCalendar cal = new GregorianCalendar(currentYear, currentMonth, (int) value);
+                        if (dateSelectionListener != null) {
+                            dateSelectionListener.accept(cal.getTime());
+                        }
+                        frameMain.dispose();
+                    }
+                }
+            }
+        });
+
         frameMain.setResizable(false);
         frameMain.setVisible(true);
     }
@@ -172,6 +190,10 @@ public class CalendarScreen {
                 return c;
             }
         });
+    }
+
+    public void addDateSelectionListener(Consumer<Date> listener) {
+        this.dateSelectionListener = listener;
     }
 
     public static void main(String[] args) {
