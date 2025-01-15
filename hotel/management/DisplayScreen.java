@@ -15,22 +15,22 @@ import java.util.Date;
 import java.util.List;
 
 public class DisplayScreen {
-    private List<Worker> workers;
-    private List<Admin> admins;
+    private List<Person> workers;
+    private List<Person> admins;
     private boolean isAdminLogin;
     private RoomService roomService;
     private AnalogClockPanel clockPanel;
 
     public DisplayScreen(boolean isAdminLogin) {
         this.isAdminLogin = isAdminLogin;
-        workers = loadWorkers("workers.txt");
-        admins = loadAdmins("admins.txt");
+        workers = loadPersons("workers.txt", true);
+        admins = loadPersons("admins.txt", false);
         roomService = new RoomService(loadRooms());
         showLoginScreen();
     }
 
-    private List<Worker> loadWorkers(String fileName) {
-        List<Worker> workerList = new ArrayList<>();
+    private List<Person> loadPersons(String fileName, boolean isWorker) {
+        List<Person> personList = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
             String line;
             while ((line = br.readLine()) != null) {
@@ -39,40 +39,22 @@ public class DisplayScreen {
                     String firstName = parts[0];
                     String lastName = parts[1];
                     int age = Integer.parseInt(parts[2]);
-                    int workerId = Integer.parseInt(parts[3]);
+                    int id = Integer.parseInt(parts[3]);
                     String password = parts[4];
 
-                    Worker worker = new Worker(firstName, lastName, age, password, workerId);
-                    workerList.add(worker);
+                    Person person;
+                    if (isWorker) {
+                        person = new Worker(firstName, lastName, age, password, id);
+                    } else {
+                        person = new Admin(firstName, lastName, age, password, id);
+                    }
+                    personList.add(person);
                 }
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        return workerList;
-    }
-
-    private List<Admin> loadAdmins(String fileName) {
-        List<Admin> adminList = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(" ");
-                if (parts.length == 5) {
-                    String firstName = parts[0];
-                    String lastName = parts[1];
-                    int age = Integer.parseInt(parts[2]);
-                    int adminId = Integer.parseInt(parts[3]);
-                    String password = parts[4];
-
-                    Admin admin = new Admin(firstName, lastName, age, password, adminId);
-                    adminList.add(admin);
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        return adminList;
+        return personList;
     }
 
     private List<Room> loadRooms() {
@@ -92,7 +74,7 @@ public class DisplayScreen {
     private void showLoginScreen() {
         JFrame frame = new JFrame("Welcome to Hotel Management - Login!");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(800, 600); // Reduced window size
+        frame.setSize(800, 600);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
 
@@ -153,7 +135,7 @@ public class DisplayScreen {
         loginButton.setBackground(new Color(51, 153, 255));
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
-        loginButton.setPreferredSize(new Dimension(200, 50)); // Increased button size
+        loginButton.setPreferredSize(new Dimension(200, 50));
 
         loginButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
@@ -175,7 +157,7 @@ public class DisplayScreen {
         backButton.setBackground(new Color(51, 153, 255));
         backButton.setForeground(Color.WHITE);
         backButton.setFocusPainted(false);
-        backButton.setPreferredSize(new Dimension(200, 50)); // Increased button size
+        backButton.setPreferredSize(new Dimension(200, 50));
 
         backButton.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
@@ -205,7 +187,7 @@ public class DisplayScreen {
                 String idInput = idField.getText().trim();
                 String passwordInput = new String(passwordField.getPassword()).trim();
                 if (isAdminLogin) {
-                    Admin admin = validateAdminCredentials(idInput, passwordInput);
+                    Admin admin = (Admin) validateCredentials(admins, idInput, passwordInput);
                     if (admin != null) {
                         frame.dispose();
                         showAdminScreen(admin);
@@ -213,7 +195,7 @@ public class DisplayScreen {
                         messageLabel.setText("Invalid ID or Password");
                     }
                 } else {
-                    Worker worker = validateWorkerCredentials(idInput, passwordInput);
+                    Worker worker = (Worker) validateCredentials(workers, idInput, passwordInput);
                     if (worker != null) {
                         frame.dispose();
                         showWelcomeScreen(worker);
@@ -237,26 +219,13 @@ public class DisplayScreen {
         });
     }
 
-    private Worker validateWorkerCredentials(String idInput, String passwordInput) {
+    private Person validateCredentials(List<Person> persons, String idInput, String passwordInput) {
         try {
-            int workerID = Integer.parseInt(idInput);
-            for (Worker worker : workers) {
-                if (worker.getWorkerID() == workerID && worker.getPassword().equals(passwordInput)) {
-                    return worker;
-                }
-            }
-        } catch (NumberFormatException e) {
-            return null;
-        }
-        return null;
-    }
-
-    private Admin validateAdminCredentials(String idInput, String passwordInput) {
-        try {
-            int adminID = Integer.parseInt(idInput);
-            for (Admin admin : admins) {
-                if (admin.getAdminID() == adminID && admin.getPassword().equals(passwordInput)) {
-                    return admin;
+            int id = Integer.parseInt(idInput);
+            for (Person person : persons) {
+                if ((person instanceof Worker && ((Worker) person).getID() == id && ((Worker) person).getPassword().equals(passwordInput)) ||
+                    (person instanceof Admin && ((Admin) person).getID() == id && ((Admin) person).getPassword().equals(passwordInput))) {
+                    return person;
                 }
             }
         } catch (NumberFormatException e) {
@@ -268,7 +237,7 @@ public class DisplayScreen {
     private void showWelcomeScreen(Worker worker) {
         JFrame welcomeFrame = new JFrame("Welcome to Hotel Management!");
         welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        welcomeFrame.setSize(800, 600); // Reduced window size
+        welcomeFrame.setSize(800, 600);
         welcomeFrame.setLocationRelativeTo(null);
 
         JLabel welcomeLabel = new JLabel("Welcome, " + worker.getFirstName() + " " + worker.getLastName(), SwingConstants.CENTER);
@@ -277,7 +246,7 @@ public class DisplayScreen {
 
         JPanel actionPanel = new JPanel();
         actionPanel.setLayout(new GridBagLayout());
-        actionPanel.setOpaque(false); // Make the action panel transparent
+        actionPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.gridx = 0;
@@ -293,7 +262,7 @@ public class DisplayScreen {
         JButton roomServiceRequestButton = new JButton("Room Service Request");
         JButton viewReservationsButton = new JButton("View Reservations");
 
-        Dimension buttonSize = new Dimension(200, 50); // Increased button size
+        Dimension buttonSize = new Dimension(200, 50);
         calendarButton.setPreferredSize(buttonSize);
         roomPanelButton.setPreferredSize(buttonSize);
         makeReservationButton.setPreferredSize(buttonSize);
@@ -321,12 +290,10 @@ public class DisplayScreen {
 
         welcomeFrame.add(actionPanel, BorderLayout.WEST);
 
-        // Add analog clock panel to the top-right corner
         clockPanel = new AnalogClockPanel();
-        clockPanel.setOpaque(false); // Make the clock panel transparent
+        clockPanel.setOpaque(false);
         welcomeFrame.add(clockPanel, BorderLayout.EAST);
 
-        // Set background image
         JPanel backgroundPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -381,7 +348,7 @@ public class DisplayScreen {
             public void actionPerformed(ActionEvent e) {
                 String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to remove:");
                 if (reservationID != null && !reservationID.trim().isEmpty()) {
-                    MakeReservation makeReservation = new MakeReservation() {}; // Create an instance of MakeReservation
+                    MakeReservation makeReservation = new MakeReservation() {};
                     if (makeReservation.confirmReservationRemoval(reservationID)) {
                         makeReservation.removeReservation(reservationID);
                     } else {
@@ -469,11 +436,13 @@ public class DisplayScreen {
 
         JPanel adminPanel = new JPanel();
         adminPanel.setLayout(new FlowLayout());
-        adminPanel.setOpaque(false); // Make the admin panel transparent
+        adminPanel.setOpaque(false);
 
         JButton manageWorkersButton = new JButton("Manage Workers");
+        JButton manageAdminsButton = new JButton("Manage Admins");
         JButton viewReportsButton = new JButton("View Reports");
         adminPanel.add(manageWorkersButton);
+        adminPanel.add(manageAdminsButton);
         adminPanel.add(viewReportsButton);
 
         adminFrame.add(adminPanel, BorderLayout.CENTER);
@@ -483,6 +452,13 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new ManageWorkersScreen(workers);
+            }
+        });
+
+        manageAdminsButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new ManageAdminsScreen(admins);
             }
         });
 

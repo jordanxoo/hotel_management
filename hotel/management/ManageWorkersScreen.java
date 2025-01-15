@@ -8,11 +8,11 @@ import java.util.List;
 
 public class ManageWorkersScreen {
     private JFrame frame;
-    private JList<Worker> workerList;
-    private DefaultListModel<Worker> workerListModel;
-    private List<Worker> workers;
+    private JList<Person> workerList;
+    private DefaultListModel<Person> workerListModel;
+    private List<Person> workers;
 
-    public ManageWorkersScreen(List<Worker> workers) {
+    public ManageWorkersScreen(List<Person> workers) {
         this.workers = workers;
         initialize();
     }
@@ -27,7 +27,7 @@ public class ManageWorkersScreen {
         frame.add(panel);
 
         workerListModel = new DefaultListModel<>();
-        for (Worker worker : workers) {
+        for (Person worker : workers) {
             workerListModel.addElement(worker);
         }
         workerList = new JList<>(workerListModel);
@@ -101,7 +101,7 @@ public class ManageWorkersScreen {
     private void removeWorker() {
         int selectedIndex = workerList.getSelectedIndex();
         if (selectedIndex != -1) {
-            Worker selectedWorker = workerListModel.getElementAt(selectedIndex);
+            Person selectedWorker = workerListModel.getElementAt(selectedIndex);
             workers.remove(selectedWorker);
             workerListModel.remove(selectedIndex);
         } else {

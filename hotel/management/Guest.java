@@ -11,7 +11,6 @@ public class Guest extends Person {
     private String peselNumber;
     private static final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
-    // Constructor
     public Guest(String firstName, String lastName, int age, String reservationID, String gender, Date arrivalDate, Date departureDate, String peselNumber) {
         super(firstName, lastName, age);
         this.reservationID = reservationID;
@@ -21,58 +20,27 @@ public class Guest extends Person {
         this.peselNumber = peselNumber;
     }
 
-    // Getter and Setter for reservationID
-    public String getReservationID() {
-        return reservationID;
+    public String getReservationID() { return reservationID; }
+    public void setReservationID(String reservationID) { this.reservationID = reservationID; }
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
+    public Date getArrivalDate() { return arrivalDate; }
+    public void setArrivalDate(Date arrivalDate) { this.arrivalDate = arrivalDate; }
+    public Date getDepartureDate() { return departureDate; }
+    public void setDepartureDate(Date departureDate) { this.departureDate = departureDate; }
+    public String getPeselNumber() { return peselNumber; }
+    public void setPeselNumber(String peselNumber) { this.peselNumber = peselNumber; }
+
+    public String getArrivalDateString() { return dateFormat.format(arrivalDate); }
+    public String getDepartureDateString() { return dateFormat.format(departureDate); }
+
+    @Override
+    public int getID() {
+        return 0;
     }
 
-    public void setReservationID(String reservationID) {
-        this.reservationID = reservationID;
-    }
-
-    // Getter and Setter for gender
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
-    // Getter and Setter for arrivalDate
-    public Date getArrivalDate() {
-        return arrivalDate;
-    }
-
-    public void setArrivalDate(Date arrivalDate) {
-        this.arrivalDate = arrivalDate;
-    }
-
-    // Getter and Setter for departureDate
-    public Date getDepartureDate() {
-        return departureDate;
-    }
-
-    public void setDepartureDate(Date departureDate) {
-        this.departureDate = departureDate;
-    }
-
-    // Getter and Setter for peselNumber
-    public String getPeselNumber() {
-        return peselNumber;
-    }
-
-    public void setPeselNumber(String peselNumber) {
-        this.peselNumber = peselNumber;
-    }
-
-    // Method to get arrival date as a formatted string
-    public String getArrivalDateString() {
-        return dateFormat.format(arrivalDate);
-    }
-
-    // Method to get departure date as a formatted string
-    public String getDepartureDateString() {
-        return dateFormat.format(departureDate);
+    @Override
+    public String toString() {
+        return "Guest: " + getFirstName() + " " + getLastName() + " (Reservation ID: " + reservationID + ")";
     }
 }
