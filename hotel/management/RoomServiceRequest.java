@@ -5,12 +5,14 @@ import java.time.LocalDate;
 public class RoomServiceRequest {
     private int roomNumber;
     private String requestType;
+    private Double requestPrice;
     private String status;
     private LocalDate date;
 
-    public RoomServiceRequest(int roomNumber, String requestType, LocalDate date) {
+    public RoomServiceRequest(int roomNumber, String requestType, Double requestPrice, LocalDate date) {
         this.roomNumber = roomNumber;
         this.requestType = requestType;
+        this.requestPrice = requestPrice;
         this.status = "Pending";
         this.date = date;
     }
@@ -21,6 +23,10 @@ public class RoomServiceRequest {
 
     public String getRequestType() {
         return requestType;
+    }
+
+    public Double getRequestPrice() {
+        return requestPrice;
     }
 
     public String getStatus() {
@@ -36,6 +42,7 @@ public class RoomServiceRequest {
         return "RSR[ " +
                 "RoomN=" + roomNumber +
                 ", requestType=" + requestType+
+                ", requestPrice=" + requestPrice +
                 ", status=" + status +
                 ", date= " + date +
                 " ]";

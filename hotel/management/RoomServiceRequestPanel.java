@@ -13,6 +13,7 @@ public class RoomServiceRequestPanel extends JPanel {
     private RoomService roomService;
     private JTextField roomNumberField;
     private JTextField requestTypeField;
+    private JTextField requestPriceField;
     private JComboBox<String> statusComboBox;
 
     public RoomServiceRequestPanel(RoomService roomService) {
@@ -51,10 +52,21 @@ public class RoomServiceRequestPanel extends JPanel {
         gbc.gridx = 1;
         add(requestTypeField, gbc);
 
+        JLabel requestPrice = new JLabel("Request Price:");
+        requestPrice.setFont(labelFont);
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        add(requestPrice, gbc);
+
+        requestPriceField = new JTextField(15);
+        requestPriceField.setFont(inputFont);
+        gbc.gridx = 1;
+        add(requestPriceField, gbc);
+
         JButton addRequestButton = new JButton("Add Request");
         addRequestButton.setFont(labelFont);
         gbc.gridx = 0;
-        gbc.gridy = 2;
+        gbc.gridy = 3;
         gbc.gridwidth = 2;
         add(addRequestButton, gbc);
 
@@ -67,7 +79,7 @@ public class RoomServiceRequestPanel extends JPanel {
 
         JButton viewRequestsButton = new JButton("View Requests");
         viewRequestsButton.setFont(labelFont);
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         add(viewRequestsButton, gbc);
 
         viewRequestsButton.addActionListener(new ActionListener() {
@@ -80,7 +92,7 @@ public class RoomServiceRequestPanel extends JPanel {
         JLabel statusLabel = new JLabel("Status:");
         statusLabel.setFont(labelFont);
         gbc.gridx = 0;
-        gbc.gridy = 4;
+        gbc.gridy = 5;
         add(statusLabel, gbc);
 
         statusComboBox = new JComboBox<>(new String[]{"Pending", "Finished"});
@@ -91,7 +103,7 @@ public class RoomServiceRequestPanel extends JPanel {
         JButton updateStatusButton = new JButton("Update Status");
         updateStatusButton.setFont(labelFont);
         gbc.gridx = 0;
-        gbc.gridy = 5;
+        gbc.gridy = 6;
         gbc.gridwidth = 2;
         add(updateStatusButton, gbc);
 
@@ -110,8 +122,9 @@ public class RoomServiceRequestPanel extends JPanel {
                 throw new IllegalArgumentException("Room number must be between 1 and 30.");
             }
             String requestType = requestTypeField.getText();
+            Double requestPrice = Double.parseDouble(requestPriceField.getText());
             LocalDate date = LocalDate.now();
-            roomService.addServiceRequest(roomNumber, requestType, date);
+            roomService.addServiceRequest(roomNumber, requestType, requestPrice, date);
             saveServiceRequestsToFile();
             JOptionPane.showMessageDialog(this, "Service request added successfully!");
         } catch (NumberFormatException e) {

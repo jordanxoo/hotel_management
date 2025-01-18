@@ -261,6 +261,8 @@ public class DisplayScreen {
         JButton changeReservationButton = new JButton("Change Reservation");
         JButton roomServiceRequestButton = new JButton("Room Service Request");
         JButton viewReservationsButton = new JButton("View Reservations");
+        JButton invoiceButton = new JButton("Generate Invoice");
+
         JButton logoutButton = new JButton("Logout");
 
         Dimension buttonSize = new Dimension(200, 50);
@@ -272,6 +274,7 @@ public class DisplayScreen {
         changeReservationButton.setPreferredSize(buttonSize);
         roomServiceRequestButton.setPreferredSize(buttonSize);
         viewReservationsButton.setPreferredSize(buttonSize);
+        invoiceButton.setPreferredSize(buttonSize);
         logoutButton.setPreferredSize(buttonSize);
 
         actionPanel.add(calendarButton, gbc);
@@ -289,6 +292,8 @@ public class DisplayScreen {
         actionPanel.add(roomServiceRequestButton, gbc);
         gbc.gridy++;
         actionPanel.add(viewReservationsButton, gbc);
+        gbc.gridy++;
+        actionPanel.add(invoiceButton, gbc);
         gbc.gridy++;
         actionPanel.add(logoutButton, gbc);
 
@@ -406,6 +411,20 @@ public class DisplayScreen {
                 viewReservationsFrame.setVisible(true);
             }
         });
+
+        invoiceButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to create an invoice:");
+                if (reservationID != null && !reservationID.trim().isEmpty()) {
+                    MakeReservation makeReservation = new MakeReservation() {};
+                        makeReservation.generateInvoice(reservationID);
+                } else {
+                    JOptionPane.showMessageDialog(welcomeFrame, "Invalid Reservation ID", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
         logoutButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {

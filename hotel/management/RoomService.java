@@ -15,8 +15,8 @@ public class RoomService {
         this.serviceRequests = new ArrayList<>();
     }
 
-    public void addServiceRequest(int roomNumber, String requestType, LocalDate date) {
-        RoomServiceRequest request = new RoomServiceRequest(roomNumber, requestType,date);
+    public void addServiceRequest(int roomNumber, String requestType, Double requestPrice, LocalDate date) {
+        RoomServiceRequest request = new RoomServiceRequest(roomNumber, requestType, requestPrice, date);
         serviceRequests.add(request);
     }
 
