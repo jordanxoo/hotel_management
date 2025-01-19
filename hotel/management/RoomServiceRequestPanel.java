@@ -7,7 +7,6 @@ import java.awt.event.ActionListener;
 import java.io.*;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class RoomServiceRequestPanel extends JPanel {
     private RoomService roomService;
@@ -17,6 +16,7 @@ public class RoomServiceRequestPanel extends JPanel {
     private JComboBox<String> statusComboBox;
 
     public RoomServiceRequestPanel(RoomService roomService) {
+        HotelLogger.getLogger().log("Initializing Room Service Request Panel");
         this.roomService = roomService;
         initializeUI();
     }
@@ -124,12 +124,16 @@ public class RoomServiceRequestPanel extends JPanel {
             String requestType = requestTypeField.getText();
             Double requestPrice = Double.parseDouble(requestPriceField.getText());
             LocalDate date = LocalDate.now();
+            
+            HotelLogger.getLogger().log("Adding new service request - Room: " + roomNumber + ", Type: " + requestType);
             roomService.addServiceRequest(roomNumber, requestType, requestPrice, date);
             saveServiceRequestsToFile();
             JOptionPane.showMessageDialog(this, "Service request added successfully!");
         } catch (NumberFormatException e) {
+            HotelLogger.getLogger().log("Error: Invalid number format in service request");
             JOptionPane.showMessageDialog(this, "Please enter a valid room number.", "Input Error", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException e) {
+            HotelLogger.getLogger().log("Error: " + e.getMessage());
             JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -142,17 +146,22 @@ public class RoomServiceRequestPanel extends JPanel {
             }
             String requestType = requestTypeField.getText();
             String newStatus = (String) statusComboBox.getSelectedItem();
+            
+            HotelLogger.getLogger().log("Updating status for room " + roomNumber + " service request to: " + newStatus);
             roomService.updateServiceRequestStatus(roomNumber, requestType, newStatus);
             saveServiceRequestsToFile();
             JOptionPane.showMessageDialog(this, "Service request status updated successfully!");
         } catch (NumberFormatException e) {
+            HotelLogger.getLogger().log("Error: Invalid room number format");
             JOptionPane.showMessageDialog(this, "Please enter a valid room number.", "Input Error", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException e) {
+            HotelLogger.getLogger().log("Error: " + e.getMessage());
             JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void viewServiceRequests() {
+        HotelLogger.getLogger().log("Viewing pending service requests");
         List<RoomServiceRequest> requests = roomService.getServiceRequests().stream()
                 .filter(request -> !request.getStatus().equalsIgnoreCase("Finished")).toList();
 
@@ -173,12 +182,13 @@ public class RoomServiceRequestPanel extends JPanel {
 
     private void saveServiceRequestsToFile() {
         List<RoomServiceRequest> requests = roomService.getServiceRequests();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("service_requests.txt",true))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("service_requests.txt", true))) {
             for (RoomServiceRequest request : requests) {
                 writer.write(request.toString());
                 writer.newLine();
             }
         } catch (IOException e) {
+            HotelLogger.getLogger().log("Error saving service requests to file: " + e.getMessage());
             JOptionPane.showMessageDialog(this, "Error saving service requests to file.", "File Error", JOptionPane.ERROR_MESSAGE);
         }
     }

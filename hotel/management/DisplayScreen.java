@@ -22,6 +22,7 @@ public class DisplayScreen {
     private AnalogClockPanel clockPanel;
 
     public DisplayScreen(boolean isAdminLogin) {
+        HotelLogger.getLogger().log("Initializing DisplayScreen with adminLogin: " + isAdminLogin);
         this.isAdminLogin = isAdminLogin;
         workers = loadPersons("workers.txt", true);
         admins = loadPersons("admins.txt", false);
@@ -30,6 +31,7 @@ public class DisplayScreen {
     }
 
     private List<Person> loadPersons(String fileName, boolean isWorker) {
+        HotelLogger.getLogger().log("Loading persons from file: " + fileName);
         List<Person> personList = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
             String line;
@@ -52,12 +54,14 @@ public class DisplayScreen {
                 }
             }
         } catch (IOException e) {
+            HotelLogger.getLogger().log("Error loading persons from file: " + fileName + " - " + e.getMessage());
             throw new RuntimeException(e);
         }
         return personList;
     }
 
     private List<Room> loadRooms() {
+        HotelLogger.getLogger().log("Initializing room list");
         List<Room> rooms = new ArrayList<>();
         for (int i = 1; i <= 10; i++) {
             rooms.add(new Room.StandardRoom(i));
@@ -220,6 +224,7 @@ public class DisplayScreen {
     }
 
     private Person validateCredentials(List<Person> persons, String idInput, String passwordInput) {
+        HotelLogger.getLogger().log("Validating credentials for ID: " + idInput);
         try {
             int id = Integer.parseInt(idInput);
             for (Person person : persons) {
@@ -229,12 +234,14 @@ public class DisplayScreen {
                 }
             }
         } catch (NumberFormatException e) {
+            HotelLogger.getLogger().log("Invalid ID format: " + idInput);
             return null;
         }
         return null;
     }
 
     private void showWelcomeScreen(Worker worker) {
+        HotelLogger.getLogger().log("Showing welcome screen for worker: " + worker.getFirstName() + " " + worker.getLastName());
         JFrame welcomeFrame = new JFrame("Welcome to Hotel Management!");
         welcomeFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         welcomeFrame.setSize(800, 600);
@@ -334,6 +341,7 @@ public class DisplayScreen {
         makeReservationButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Opening make reservation dialog");
                 openMakeReservationDialog();
             }
         });
@@ -356,6 +364,7 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String reservationID = JOptionPane.showInputDialog("Enter Reservation ID to remove:");
+                HotelLogger.getLogger().log("Attempting to remove reservation: " + reservationID);
                 if (reservationID != null && !reservationID.trim().isEmpty()) {
                     MakeReservation makeReservation = new MakeReservation() {};
                     if (makeReservation.confirmReservationRemoval(reservationID)) {
@@ -428,6 +437,7 @@ public class DisplayScreen {
         logoutButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("User logged out");
                 welcomeFrame.dispose();
                 new MainMenu();
             }
@@ -456,6 +466,7 @@ public class DisplayScreen {
     }
 
     private void showAdminScreen(Admin admin) {
+        HotelLogger.getLogger().log("Showing admin screen for: " + admin.getFirstName());
         JFrame adminFrame = new JFrame("Admin Panel");
         adminFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         adminFrame.setSize(600, 400);
@@ -506,6 +517,7 @@ public class DisplayScreen {
         logoutButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Admin logged out");
                 adminFrame.dispose();
                 new MainMenu();
             }

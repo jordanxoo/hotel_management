@@ -11,8 +11,12 @@ public class Admin extends Person {
     }
 
     public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    public void setAdminID(int adminID) { this.adminID = adminID; }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    public void setAdminID(int adminID) {
+        this.adminID = adminID;
+    }
 
     @Override
     public int getID() {

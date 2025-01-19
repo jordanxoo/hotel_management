@@ -16,6 +16,7 @@ public class RoomPanelScreen extends JPanel {
     private int currentFloor = 1;
 
     public RoomPanelScreen() {
+        HotelLogger.getLogger().log("Initializing Room Panel Screen");
         setLayout(new BorderLayout());
 
         // Initialize RoomPanel for the first floor
@@ -28,9 +29,18 @@ public class RoomPanelScreen extends JPanel {
         JButton floor2Button = new JButton("Floor 2");
         JButton floor3Button = new JButton("Floor 3");
 
-        floor1Button.addActionListener(e -> switchFloor(1));
-        floor2Button.addActionListener(e -> switchFloor(2));
-        floor3Button.addActionListener(e -> switchFloor(3));
+        floor1Button.addActionListener(e -> {
+            HotelLogger.getLogger().log("Switching to floor 1");
+            switchFloor(1);
+        });
+        floor2Button.addActionListener(e -> {
+            HotelLogger.getLogger().log("Switching to floor 2");
+            switchFloor(2);
+        });
+        floor3Button.addActionListener(e -> {
+            HotelLogger.getLogger().log("Switching to floor 3");
+            switchFloor(3);
+        });
 
         floorPanel.add(floor1Button);
         floorPanel.add(floor2Button);
@@ -43,6 +53,7 @@ public class RoomPanelScreen extends JPanel {
     }
 
     private void updateRoomColors() {
+        HotelLogger.getLogger().log("Updating room colors for floor " + currentFloor);
         // Read room numbers from reservations file
         Set<Integer> occupiedRooms = new HashSet<>();
         Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
@@ -63,6 +74,7 @@ public class RoomPanelScreen extends JPanel {
                 }
             }
         } catch (IOException | ParseException e) {
+            HotelLogger.getLogger().log("Error updating room colors: " + e.getMessage());
             e.printStackTrace();
         }
 
@@ -71,6 +83,7 @@ public class RoomPanelScreen extends JPanel {
     }
 
     private void switchFloor(int floorNumber) {
+        HotelLogger.getLogger().log("Switching from floor " + currentFloor + " to floor " + floorNumber);
         currentFloor = floorNumber;
 
         // Remove the old room panel and add the new one

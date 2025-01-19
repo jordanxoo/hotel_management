@@ -14,6 +14,7 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 public class InvoiceGenerator {
 
     public void generateInvoice(String reservationID, String guestName, int roomNumber, double totalCost, String roomType, long duration, double roomPrice, List<RoomServiceRequest> roomServiceRequests) {
+        HotelLogger.getLogger().log("Starting invoice generation for reservation ID: " + reservationID + ", guest: " + guestName);
 
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage();
@@ -127,8 +128,11 @@ public class InvoiceGenerator {
 
 
             document.save("invoice_" + reservationID + ".pdf");
+            HotelLogger.getLogger().log("Invoice PDF successfully generated for reservation ID: " + reservationID);
             JOptionPane.showMessageDialog(null, "Invoice generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (IOException e) {
+            String errorMessage = "Failed to generate invoice for reservation ID: " + reservationID + ". Error: " + e.getMessage();
+            HotelLogger.getLogger().log(errorMessage);
             e.printStackTrace();
             JOptionPane.showMessageDialog(null, "Failed to generate invoice.", "Error", JOptionPane.ERROR_MESSAGE);
         }

@@ -8,6 +8,7 @@ import java.awt.event.ActionListener;
 public class MainMenu {
 
     public MainMenu() {
+        HotelLogger.getLogger().log("Initializing Main Menu");
         showMainMenu();
     }
 
@@ -54,6 +55,7 @@ public class MainMenu {
         normalLoginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("User selected normal login");
                 frame.dispose();
                 new DisplayScreen(false);
             }
@@ -62,6 +64,7 @@ public class MainMenu {
         adminLoginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("User selected admin login");
                 frame.dispose();
                 new DisplayScreen(true);
             }
@@ -69,6 +72,7 @@ public class MainMenu {
     }
 
     public static void main(String[] args) {
+        HotelLogger.getLogger().log("Starting Hotel Management System");
         try {
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -77,6 +81,7 @@ public class MainMenu {
                 }
             }
         } catch (Exception e) {
+            HotelLogger.getLogger().log("Failed to set Nimbus Look and Feel: " + e.getMessage());
             e.printStackTrace();
             System.out.println("Nimbus Look and Feel not found, using default.");
         }

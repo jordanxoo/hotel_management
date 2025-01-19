@@ -18,6 +18,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
     private Integer selectedRoomNumber;
 
     public MultiPersonReservationPanel() {
+        HotelLogger.getLogger().log("Initializing Multi-Person Reservation Panel");
         guestInputPanels = new ArrayList<>();
         initializeUI();
     }
@@ -37,6 +38,8 @@ public class MultiPersonReservationPanel extends MakeReservation {
 
         roomTypeComboBox = new JComboBox<>(new String[]{"Double", "Suite"});
         roomTypeComboBox.addActionListener(e -> {
+            String selectedType = (String) roomTypeComboBox.getSelectedItem();
+            HotelLogger.getLogger().log("Room type changed to: " + selectedType);
             populateRoomNumbers();
             updateGuestFields();
         });
@@ -88,7 +91,10 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.CENTER;
         add(reserveButton, gbc);
 
-        reserveButton.addActionListener(e -> makeGroupReservation());
+        reserveButton.addActionListener(e -> {
+            HotelLogger.getLogger().log("Group reservation button clicked");
+            makeGroupReservation();
+        });
 
         // Set default room type and populate room numbers initially
         roomTypeComboBox.setSelectedItem("Double");
@@ -104,6 +110,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
     }
 
     private void updateGuestFields() {
+        HotelLogger.getLogger().log("Updating guest input fields for room type: " + roomTypeComboBox.getSelectedItem());
         List<GuestInputPanel> currentGuestInputPanels = new ArrayList<>(guestInputPanels);
         removeGuestFields();
         guestInputPanels.clear();
@@ -166,15 +173,20 @@ public class MultiPersonReservationPanel extends MakeReservation {
                 saveReservation(roomNumber, guest);
             }
 
+            HotelLogger.getLogger().log("Group reservation completed successfully for room " + roomNumber + " with ID: " + reservationID);
             // Show a single notification after all reservations are made
             JOptionPane.showMessageDialog(this, "Reservation created successfully for all guests!");
         } catch (NumberFormatException e) {
+            HotelLogger.getLogger().log("Error in group reservation: " + e.getMessage());
             JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
         } catch (ParseException e) {
+            HotelLogger.getLogger().log("Error in group reservation: " + e.getMessage());
             JOptionPane.showMessageDialog(this, "Please enter valid dates in the format YYYY-MM-DD.", "Invalid Date Format", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException e) {
+            HotelLogger.getLogger().log("Error in group reservation: " + e.getMessage());
             JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
         } catch (Exception e) {
+            HotelLogger.getLogger().log("Error in group reservation: " + e.getMessage());
             JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
         }
     }

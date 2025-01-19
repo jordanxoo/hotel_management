@@ -24,6 +24,7 @@ public class CalendarScreen {
     private Consumer<Date> dateSelectionListener;
 
     public CalendarScreen() {
+        HotelLogger.getLogger().log("Initializing CalendarScreen");
         Calendar_func();
     }
 
@@ -32,6 +33,7 @@ public class CalendarScreen {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             e.printStackTrace();
+            HotelLogger.getLogger().log("Failed to set look and feel: " + e.getMessage());
         }
 
         frameMain = new JFrame("Calendar");
@@ -118,6 +120,7 @@ public class CalendarScreen {
             comboMonth.setSelectedIndex(currentMonth);
             comboYear.setSelectedItem(String.valueOf(currentYear));
             refreshCalendar(currentMonth, currentYear);
+            HotelLogger.getLogger().log("Previous month button clicked: " + currentMonth + "/" + currentYear);
         });
 
         buttonNext.addActionListener(_ -> {
@@ -130,16 +133,19 @@ public class CalendarScreen {
             comboMonth.setSelectedIndex(currentMonth);
             comboYear.setSelectedItem(String.valueOf(currentYear));
             refreshCalendar(currentMonth, currentYear);
+            HotelLogger.getLogger().log("Next month button clicked: " + currentMonth + "/" + currentYear);
         });
 
         comboMonth.addActionListener(_ -> {
             currentMonth = comboMonth.getSelectedIndex();
             refreshCalendar(currentMonth, currentYear);
+            HotelLogger.getLogger().log("Month combo box changed: " + currentMonth);
         });
 
         comboYear.addActionListener(_ -> {
             currentYear = Integer.parseInt((String) Objects.requireNonNull(comboYear.getSelectedItem()));
             refreshCalendar(currentMonth, currentYear);
+            HotelLogger.getLogger().log("Year combo box changed: " + currentYear);
         });
 
         tableCalendar.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -153,6 +159,7 @@ public class CalendarScreen {
                         if (dateSelectionListener != null) {
                             dateSelectionListener.accept(cal.getTime());
                         }
+                        HotelLogger.getLogger().log("Date selected: " + cal.getTime());
                         frameMain.dispose();
                     }
                 }
@@ -161,6 +168,7 @@ public class CalendarScreen {
 
         frameMain.setResizable(false);
         frameMain.setVisible(true);
+        HotelLogger.getLogger().log("CalendarScreen initialized and visible");
     }
 
     public void refreshCalendar(int month, int year) {

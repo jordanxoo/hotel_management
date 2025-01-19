@@ -1,0 +1,4 @@
+RSR[ RoomN=1, requestType=Cola, requestPrice=12.0, status=Pending, date= 2025-01-19 ]
+RSR[ RoomN=1, requestType=Cola, requestPrice=12.0, status=Finished, date= 2025-01-19 ]
+RSR[ RoomN=1, requestType=Obiad, requestPrice=28.0, status=Pending, date= 2025-01-19 ]
+RSR[ RoomN=1, requestType=Obiad, requestPrice=28.0, status=Finished, date= 2025-01-19 ]

@@ -18,6 +18,7 @@ public class RoomPanel extends JPanel {
     private Map<Integer, JButton> roomButtons; // Map room numbers to buttons for easy access
 
     public RoomPanel(int floorNumber) {
+        HotelLogger.getLogger().log("Initializing Room Panel for floor " + floorNumber);
         this.floorNumber = floorNumber;
         rooms = new ArrayList<>();
         roomButtons = new HashMap<>();
@@ -88,7 +89,10 @@ public class RoomPanel extends JPanel {
             roomButton.setToolTipText(room.getDescription() + " | Price: $" + room.getPrice());
 
             // Add action listener for reservation handling
-            roomButton.addActionListener(e -> openMakeReservationPanel(room.getRoomNumber()));
+            roomButton.addActionListener(e -> {
+                HotelLogger.getLogger().log("Room " + room.getRoomNumber() + " selected for reservation");
+                openMakeReservationPanel(room.getRoomNumber());
+            });
 
             // Add room button to the panel and store it in the roomButtons map
             add(roomButton);
@@ -158,6 +162,7 @@ public class RoomPanel extends JPanel {
     }
 
     private void openMakeReservationPanel(int roomNumber) {
+        HotelLogger.getLogger().log("Opening reservation panel for room " + roomNumber);
         if (floorNumber == 2 || floorNumber == 3) {
             JDialog reservationDialog = new JDialog((Frame) null, "Make Group Reservation", true);
             reservationDialog.setSize(1200, 800);
@@ -174,6 +179,7 @@ public class RoomPanel extends JPanel {
     }
 
     public void updateRoomStatus(int roomNumber, boolean isReserved) {
+        HotelLogger.getLogger().log("Updating status for room " + roomNumber + " - Reserved: " + isReserved);
         JButton roomButton = roomButtons.get(roomNumber);
         if (roomButton != null) {
             roomButton.setBackground(isReserved ? Color.RED : Color.GREEN);
@@ -209,6 +215,7 @@ public class RoomPanel extends JPanel {
     }
 
     private void removeReservation(int roomNumber) {
+        HotelLogger.getLogger().log("Attempting to remove reservation for room " + roomNumber);
         File inputFile = new File("reservations.txt");
         File tempFile = new File("reservations_temp.txt");
 
@@ -224,15 +231,20 @@ public class RoomPanel extends JPanel {
                 }
             }
         } catch (IOException e) {
+            HotelLogger.getLogger().log("Error removing reservation: " + e.getMessage());
             e.printStackTrace();
         }
 
         if (!inputFile.delete()) {
+            HotelLogger.getLogger().log("Could not delete reservation file");
             System.out.println("Could not delete file");
             return;
         }
         if (!tempFile.renameTo(inputFile)) {
+            HotelLogger.getLogger().log("Could not rename temporary reservation file");
             System.out.println("Could not rename file");
+        } else {
+            HotelLogger.getLogger().log("Successfully removed reservation for room " + roomNumber);
         }
 
         // Update room colors after removing the reservation

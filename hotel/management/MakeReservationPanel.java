@@ -4,10 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.UUID;
 
 public class MakeReservationPanel extends MakeReservation {
     private JTextField nameField;
@@ -22,6 +19,7 @@ public class MakeReservationPanel extends MakeReservation {
     private Integer selectedRoomNumber;
 
     public MakeReservationPanel(Integer roomNumber) {
+        HotelLogger.getLogger().log("Initializing MakeReservationPanel with room number: " + roomNumber);
         this.selectedRoomNumber = roomNumber;
         initializeUI();
     }
@@ -31,6 +29,7 @@ public class MakeReservationPanel extends MakeReservation {
     }
 
     private void initializeUI() {
+        HotelLogger.getLogger().log("Setting up reservation panel UI");
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -106,7 +105,10 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.gridy = 4;
         add(arrivalDateButton, gbc);
 
-        arrivalDateButton.addActionListener(e -> openCalendar(arrivalDateField));
+        arrivalDateButton.addActionListener(e -> {
+            HotelLogger.getLogger().log("Opening arrival date calendar");
+            openCalendar(arrivalDateField);
+        });
 
         // Row 5 - Departure Date
         JLabel departureDateLabel = new JLabel("Departure Date (yyyy-MM-dd):");
@@ -126,7 +128,10 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.gridy = 5;
         add(departureDateButton, gbc);
 
-        departureDateButton.addActionListener(e -> openCalendar(departureDateField));
+        departureDateButton.addActionListener(e -> {
+            HotelLogger.getLogger().log("Opening departure date calendar");
+            openCalendar(departureDateField);
+        });
 
         // Add listeners to date fields to trigger room population
         arrivalDateField.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
@@ -153,7 +158,11 @@ public class MakeReservationPanel extends MakeReservation {
         add(roomTypeLabel, gbc);
 
         roomTypeComboBox = new JComboBox<>(new String[]{"Single", "Double", "Suite"});
-        roomTypeComboBox.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
+        roomTypeComboBox.addActionListener(e -> {
+            String selectedType = (String) roomTypeComboBox.getSelectedItem();
+            HotelLogger.getLogger().log("Room type changed to: " + selectedType);
+            populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber);
+        });
         gbc.gridx = 1;
         gbc.gridy = 7;
         gbc.anchor = GridBagConstraints.WEST;
@@ -183,7 +192,10 @@ public class MakeReservationPanel extends MakeReservation {
         makeReservationButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                makeReservation(nameField, surnameField, ageField, genderComboBox, arrivalDateField, departureDateField, peselField, roomTypeComboBox, roomNumberComboBox);
+                HotelLogger.getLogger().log("Make reservation button clicked");
+                makeReservation(nameField, surnameField, ageField, genderComboBox, 
+                    arrivalDateField, departureDateField, peselField, 
+                    roomTypeComboBox, roomNumberComboBox);
             }
         });
 
@@ -194,6 +206,9 @@ public class MakeReservationPanel extends MakeReservation {
 
     private void openCalendar(JTextField dateField) {
         CalendarScreen calendarScreen = new CalendarScreen();
-        calendarScreen.addDateSelectionListener(date -> dateField.setText(new SimpleDateFormat("yyyy-MM-dd").format(date)));
+        calendarScreen.addDateSelectionListener(date -> {
+            String formattedDate = new SimpleDateFormat("yyyy-MM-dd").format(date);
+            dateField.setText(formattedDate);
+        });
     }
 }

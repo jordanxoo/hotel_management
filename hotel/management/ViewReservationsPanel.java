@@ -19,6 +19,7 @@ import java.util.List;
 
 public class ViewReservationsPanel extends JPanel {
     public ViewReservationsPanel() {
+        HotelLogger.getLogger().log("Initializing View Reservations Panel");
         setLayout(new BorderLayout());
 
         String[] columnNames = {"Room Number", "Reservation ID", "First Name", "Last Name", "Arrival Date", "Departure Date", "Gender", "PESEL"};
@@ -45,6 +46,7 @@ public class ViewReservationsPanel extends JPanel {
                         public void actionPerformed(ActionEvent event) {
                             int selectedRow = table.getSelectedRow();
                             String reservationID = table.getValueAt(selectedRow, 1).toString();
+                            HotelLogger.getLogger().log("Copying reservation ID to clipboard: " + reservationID);
                             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(reservationID), null);
                             JOptionPane.showMessageDialog(null, "Reservation ID copied to clipboard.");
                         }
@@ -57,6 +59,7 @@ public class ViewReservationsPanel extends JPanel {
     }
 
     private Object[][] loadCurrentReservations(String fileName) {
+        HotelLogger.getLogger().log("Loading current reservations from file: " + fileName);
         List<Object[]> reservations = new ArrayList<>();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         Date currentDate = new Date();
@@ -77,9 +80,11 @@ public class ViewReservationsPanel extends JPanel {
                 }
             }
         } catch (IOException e) {
+            HotelLogger.getLogger().log("Error loading reservations: " + e.getMessage());
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error loading reservations from file.", "File Error", JOptionPane.ERROR_MESSAGE);
         }
+        HotelLogger.getLogger().log("Loaded " + reservations.size() + " current reservations");
         return reservations.toArray(new Object[0][]);
     }
 }

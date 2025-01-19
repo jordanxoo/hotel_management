@@ -4,6 +4,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.List;
 
 public class ManageWorkersScreen {
@@ -13,6 +16,7 @@ public class ManageWorkersScreen {
     private List<Person> workers;
 
     public ManageWorkersScreen(List<Person> workers) {
+        HotelLogger.getLogger().log("Initializing Manage Workers Screen");
         this.workers = workers;
         initialize();
     }
@@ -43,6 +47,7 @@ public class ManageWorkersScreen {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Add Worker button clicked");
                 addWorker();
             }
         });
@@ -50,6 +55,7 @@ public class ManageWorkersScreen {
         removeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Remove Worker button clicked");
                 removeWorker();
             }
         });
@@ -92,7 +98,16 @@ public class ManageWorkersScreen {
                 Worker newWorker = new Worker(firstName, lastName, age, password, workerID);
                 workers.add(newWorker);
                 workerListModel.addElement(newWorker);
+                HotelLogger.getLogger().log("New worker added: " + firstName + " " + lastName + " (ID: " + workerID + ")");
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter("workers.txt", true))) {
+                    writer.write(firstName + " " + lastName + " " + age + " " + workerID + " " + password);
+                    writer.newLine();
+                } catch (IOException e) {
+                    HotelLogger.getLogger().log("Failed to save new worker to file: " + e.getMessage());
+                    JOptionPane.showMessageDialog(frame, "Failed to save new worker to file.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } catch (NumberFormatException e) {
+                HotelLogger.getLogger().log("Failed to add worker: Invalid input data");
                 JOptionPane.showMessageDialog(frame, "Invalid input. Please enter valid data.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
@@ -104,7 +119,9 @@ public class ManageWorkersScreen {
             Person selectedWorker = workerListModel.getElementAt(selectedIndex);
             workers.remove(selectedWorker);
             workerListModel.remove(selectedIndex);
+            HotelLogger.getLogger().log("Worker removed: " + selectedWorker.getFirstName() + " " + selectedWorker.getLastName());
         } else {
+            HotelLogger.getLogger().log("Failed to remove worker: No worker selected");
             JOptionPane.showMessageDialog(frame, "Please select a worker to remove.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }

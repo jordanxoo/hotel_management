@@ -4,6 +4,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.List;
 
 public class ManageAdminsScreen {
@@ -13,6 +16,7 @@ public class ManageAdminsScreen {
     private List<Person> admins;
 
     public ManageAdminsScreen(List<Person> admins) {
+        HotelLogger.getLogger().log("Initializing Manage Admins Screen");
         this.admins = admins;
         initialize();
     }
@@ -43,6 +47,7 @@ public class ManageAdminsScreen {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Add Admin button clicked");
                 addAdmin();
             }
         });
@@ -50,6 +55,7 @@ public class ManageAdminsScreen {
         removeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                HotelLogger.getLogger().log("Remove Admin button clicked");
                 removeAdmin();
             }
         });
@@ -92,7 +98,16 @@ public class ManageAdminsScreen {
                 Admin newAdmin = new Admin(firstName, lastName, age, password, adminID);
                 admins.add(newAdmin);
                 adminListModel.addElement(newAdmin);
+                HotelLogger.getLogger().log("New admin added: " + firstName + " " + lastName + " (ID: " + adminID + ")");
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter("admins.txt", true))) {
+                    writer.write(firstName + " " + lastName + " " + age + " " + adminID + " " + password);
+                    writer.newLine();
+                } catch (IOException e) {
+                    HotelLogger.getLogger().log("Failed to save new admin to file: " + e.getMessage());
+                    JOptionPane.showMessageDialog(frame, "Failed to save new admin to file.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
             } catch (NumberFormatException e) {
+                HotelLogger.getLogger().log("Failed to add admin: Invalid input data");
                 JOptionPane.showMessageDialog(frame, "Invalid input. Please enter valid data.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
@@ -104,7 +119,9 @@ public class ManageAdminsScreen {
             Person selectedAdmin = adminListModel.getElementAt(selectedIndex);
             admins.remove(selectedAdmin);
             adminListModel.remove(selectedIndex);
+            HotelLogger.getLogger().log("Admin removed: " + selectedAdmin.getFirstName() + " " + selectedAdmin.getLastName());
         } else {
+            HotelLogger.getLogger().log("Failed to remove admin: No admin selected");
             JOptionPane.showMessageDialog(frame, "Please select an admin to remove.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }

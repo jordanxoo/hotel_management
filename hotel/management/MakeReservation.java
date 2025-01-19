@@ -1,12 +1,10 @@
-
 package hotel.management;
 
 import javax.swing.*;
 import java.io.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.ZoneId;
+
 import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
@@ -60,12 +58,14 @@ public abstract class MakeReservation extends JPanel {
     }
 
     protected void saveReservation(int roomNumber, Guest guest) {
+        HotelLogger.getLogger().log("Saving reservation for guest: " + guest.getFirstName() + " " + guest.getLastName() + " in room: " + roomNumber);
         try (FileWriter writer = new FileWriter("reservations.txt", true)) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
             writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
                     + dateFormat.format(guest.getArrivalDate()) + ","
                     + dateFormat.format(guest.getDepartureDate()) + "," + guest.getGender() + "," + guest.getPeselNumber() + "\n");
         } catch (IOException e) {
+            HotelLogger.getLogger().log("Error saving reservation: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -117,6 +117,7 @@ public abstract class MakeReservation extends JPanel {
             // Create and save the reservation
             Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
             saveReservation(roomNumber, guest);
+            HotelLogger.getLogger().log("Reservation created successfully for " + firstName + " " + lastName + " with ID: " + reservationID);
             JOptionPane.showMessageDialog(this, "Reservation created successfully!");
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
@@ -125,10 +126,12 @@ public abstract class MakeReservation extends JPanel {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Input Error", JOptionPane.WARNING_MESSAGE);
         } catch (Exception e) {
+            HotelLogger.getLogger().log("Error creating reservation: " + e.getMessage());
             JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Reservation Error", JOptionPane.ERROR_MESSAGE);
         }
     }
     public void changeReservation(String reservationID, Date newArrivalDate, Date newDepartureDate, String newRoomType) {
+        HotelLogger.getLogger().log("Attempting to change reservation: " + reservationID);
         File inputFile = new File("reservations.txt");
         File tempFile = new File("reservations_temp.txt");
         boolean reservationFound = false;
@@ -181,11 +184,14 @@ public abstract class MakeReservation extends JPanel {
             tempFile.renameTo(inputFile);
             if (reservationFound) {
                 if (roomChanged) {
+                    HotelLogger.getLogger().log("Reservation " + reservationID + " changed successfully with new room: " + newRoomNumber);
                     JOptionPane.showMessageDialog(this, "Reservation changed successfully! New room number: " + newRoomNumber, "Success", JOptionPane.INFORMATION_MESSAGE);
                 } else {
+                    HotelLogger.getLogger().log("Reservation " + reservationID + " changed successfully");
                     JOptionPane.showMessageDialog(this, "Reservation changed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
                 }
             } else {
+                HotelLogger.getLogger().log("Reservation ID not found: " + reservationID);
                 JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         } else {
@@ -248,6 +254,7 @@ public abstract class MakeReservation extends JPanel {
     }
 
     public void removeReservation(String reservationID) {
+        HotelLogger.getLogger().log("Attempting to remove reservation: " + reservationID);
         File inputFile = new File("reservations.txt");
         File tempFile = new File("reservations_temp.txt");
 
@@ -268,13 +275,16 @@ public abstract class MakeReservation extends JPanel {
 
         if (inputFile.delete()) {
             tempFile.renameTo(inputFile);
+            HotelLogger.getLogger().log("Reservation " + reservationID + " removed successfully");
             JOptionPane.showMessageDialog(this, "Reservation removed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
         } else {
+            HotelLogger.getLogger().log("Failed to remove reservation: " + reservationID);
             JOptionPane.showMessageDialog(this, "Failed to remove reservation.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     public void generateInvoice(String reservationID) {
+        HotelLogger.getLogger().log("Generating invoice for reservation: " + reservationID);
         File reservationsFile = new File("reservations.txt");
         boolean reservationFound = false;
         File roomServiceFile = new File("service_requests.txt");
@@ -308,6 +318,7 @@ public abstract class MakeReservation extends JPanel {
             e.printStackTrace();
         }
         if (!reservationFound) {
+            HotelLogger.getLogger().log("Reservation ID not found for invoice generation: " + reservationID);
             JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -325,7 +336,6 @@ public abstract class MakeReservation extends JPanel {
                     Date requestDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[4].split("=")[1]);
 
                     if (serviceRoomNumber == roomNumber && status.equals("Finished")) {
-                        LocalDate localRequestDate = requestDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                         roomServiceRequests.add(new RoomServiceRequest(requestType, requestPrice));
                     }
                 }
