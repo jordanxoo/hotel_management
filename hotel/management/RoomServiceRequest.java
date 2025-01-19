@@ -17,6 +17,13 @@ public class RoomServiceRequest {
         this.date = date;
     }
 
+
+    // Second constructor for invoice generation
+    public RoomServiceRequest(String requestType, Double requestPrice){
+        this.requestType = requestType;
+        this.requestPrice = requestPrice;
+    }
+
     public int getRoomNumber() {
         return roomNumber;
     }
@@ -32,6 +39,8 @@ public class RoomServiceRequest {
     public String getStatus() {
         return status;
     }
+
+
 
     public void setStatus(String status) {
         this.status = status;

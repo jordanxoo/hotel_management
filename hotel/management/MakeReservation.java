@@ -2,22 +2,16 @@
 package hotel.management;
 
 import javax.swing.*;
-import java.awt.*;
 import java.io.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.UUID;
-import java.io.*;
-import java.text.SimpleDateFormat;
 
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 
 
 public abstract class MakeReservation extends JPanel {
@@ -281,106 +275,31 @@ public abstract class MakeReservation extends JPanel {
     }
 
     public void generateInvoice(String reservationID) {
-        File inputFile = new File("reservations.txt");
+        File reservationsFile = new File("reservations.txt");
         boolean reservationFound = false;
-        StringBuilder reservationDetails = new StringBuilder();
+        File roomServiceFile = new File("service_requests.txt");
         String guestName = "";
-        double totalCost = 0.0;
+        int roomNumber = -1;
+        double totalCost = -1.0;
         String roomType = "";
+        long duration = -1;
+        double roomPrice = -1.0;
+        List<RoomServiceRequest> roomServiceRequests = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(reservationsFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 if (parts[1].equals(reservationID)) {
-                    int roomNumber = Integer.parseInt(parts[0]);
+                    roomNumber = Integer.parseInt(parts[0]);
                     guestName = parts[2] + " " + parts[3];
                     Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[4]);
                     Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[5]);
-                    long duration = (departureDate.getTime() - arrivalDate.getTime()) / (1000 * 60 * 60 * 24);
-                    double roomPrice = getRoomPrice(roomNumber);
+                    duration = (departureDate.getTime() - arrivalDate.getTime()) / (1000 * 60 * 60 * 24);
+                    roomPrice = getRoomPrice(roomNumber);
                     totalCost = duration * roomPrice;
                     roomType = getRoomType(roomNumber);
 
-                    try (PDDocument document = new PDDocument()) {
-                        PDPage page = new PDPage();
-                        document.addPage(page);
-
-                        try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
-                            // set up fonts and margins
-                            final float MARGIN = 25;
-                            final float TABLE_TOP = 650;
-                            final float TABLE_LEFT = MARGIN;
-                            final float TABLE_WIDTH = page.getMediaBox().getWidth() - 2 * MARGIN;
-
-                            PDType1Font Helvetica_bold_font = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
-                            PDType1Font Helvetica_font = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
-
-                            contentStream.setFont(Helvetica_bold_font, 18);
-                            contentStream.beginText();
-                            contentStream.newLineAtOffset(MARGIN, 750);
-                            contentStream.showText("Reservation Invoice");
-                            contentStream.endText();
-
-                            // draw guest details
-                            contentStream.setFont(Helvetica_font, 12);
-                            contentStream.beginText();
-                            contentStream.newLineAtOffset(MARGIN, 720);
-                            contentStream.showText("Guest Name: " + guestName);
-                            contentStream.newLineAtOffset(0, -15);
-                            contentStream.showText("Reservation ID: " + reservationID);
-                            contentStream.endText();
-
-                            // draw table header
-                            contentStream.setFont(Helvetica_bold_font, 12);
-                            contentStream.beginText();
-                            contentStream.newLineAtOffset(TABLE_LEFT + 5, TABLE_TOP - 10);
-                            contentStream.showText("Room Type");
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText("Days Stayed");
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText("Price Per Day (USD)");
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText("Total (USD)");
-                            contentStream.endText();
-
-                            // draw table content
-                            contentStream.setFont(Helvetica_font, 12);
-                            contentStream.beginText();
-                            contentStream.newLineAtOffset(TABLE_LEFT + 5, TABLE_TOP - 30);
-                            contentStream.showText(roomType);
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText(String.valueOf(duration));
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText(String.valueOf(roomPrice));
-                            contentStream.newLineAtOffset(150, 0);
-                            contentStream.showText(String.valueOf(totalCost));
-                            contentStream.endText();
-
-                            // draw horizontal and vertical lines for the table
-                            contentStream.setStrokingColor(Color.BLACK);
-                            contentStream.setLineWidth(0.5f);
-
-                            float currentY = TABLE_TOP + 5;
-                            for (int i = 0; i <= 2; i++) {
-                                contentStream.moveTo(TABLE_LEFT, currentY - i * 20);
-                                contentStream.lineTo(TABLE_LEFT + TABLE_WIDTH, currentY - i * 20);
-                                contentStream.stroke();
-                            }
-
-                            for (int i = 0; i <= 4; i++) {
-                                contentStream.moveTo(TABLE_LEFT + i * 150, TABLE_TOP + 5);
-                                contentStream.lineTo(TABLE_LEFT + i * 150, TABLE_TOP - 35);
-                                contentStream.stroke();
-                            }
-                        }
-
-                        document.save("invoice_" + reservationID + ".pdf");
-                        JOptionPane.showMessageDialog(this, "Invoice generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                        JOptionPane.showMessageDialog(this, "Failed to generate invoice.", "Error", JOptionPane.ERROR_MESSAGE);
-                    }
                     reservationFound = true;
                     break;
                 }
@@ -390,6 +309,35 @@ public abstract class MakeReservation extends JPanel {
         }
         if (!reservationFound) {
             JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Read room service requests
+        try (BufferedReader reader = new BufferedReader(new FileReader(roomServiceFile))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith("RSR[")) {
+                    String[] parts = line.substring(4, line.length() - 1).split(", ");
+                    int serviceRoomNumber = Integer.parseInt(parts[0].split("=")[1]);
+                    String requestType = parts[1].split("=")[1];
+                    double requestPrice = Double.parseDouble(parts[2].split("=")[1]);
+                    String status = parts[3].split("=")[1];
+                    Date requestDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[4].split("=")[1]);
+
+                    if (serviceRoomNumber == roomNumber && status.equals("Finished")) {
+                        LocalDate localRequestDate = requestDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                        roomServiceRequests.add(new RoomServiceRequest(requestType, requestPrice));
+                    }
+                }
+            }
+        } catch (IOException | ParseException e) {
+            e.printStackTrace();
+        }
+
+        // Generate the invoice
+        if (reservationFound) {
+            InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
+            invoiceGenerator.generateInvoice(reservationID, guestName, roomNumber, totalCost, roomType, duration, roomPrice, roomServiceRequests);
         }
     }
 
