@@ -482,12 +482,10 @@ public class DisplayScreen {
 
         JButton manageWorkersButton = new JButton("Manage Workers");
         JButton manageAdminsButton = new JButton("Manage Admins");
-        JButton viewReportsButton = new JButton("View Reports");
         JButton logoutButton = new JButton("Logout");
 
         adminPanel.add(manageWorkersButton);
         adminPanel.add(manageAdminsButton);
-        adminPanel.add(viewReportsButton);
         adminPanel.add(logoutButton);
 
         adminFrame.add(adminPanel, BorderLayout.CENTER);
@@ -504,13 +502,6 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new ManageAdminsScreen(admins);
-            }
-        });
-
-        viewReportsButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Implement view reports functionality
             }
         });
 
