@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,6 +121,28 @@ public class ManageWorkersScreen {
             workers.remove(selectedWorker);
             workerListModel.remove(selectedIndex);
             HotelLogger.getLogger().log("Worker removed: " + selectedWorker.getFirstName() + " " + selectedWorker.getLastName());
+
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter("workers_temp.txt"))) {
+                for (Person worker : workers) {
+                    if (worker instanceof Worker) {
+                        Worker w = (Worker) worker;
+                        writer.write(w.getFirstName() + " " + w.getLastName() + " " + w.getAge() + " " + w.getID() + " " + w.getPassword());
+                        writer.newLine();
+                    }
+                }
+            } catch (IOException e) {
+                HotelLogger.getLogger().log("Failed to update workers file: " + e.getMessage());
+                JOptionPane.showMessageDialog(frame, "Failed to update workers file.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+            File originalFile = new File("workers.txt");
+            File tempFile = new File("workers_temp.txt");
+            if (originalFile.delete()) {
+                tempFile.renameTo(originalFile);
+            } else {
+                HotelLogger.getLogger().log("Failed to delete original workers file.");
+                JOptionPane.showMessageDialog(frame, "Failed to delete original workers file.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
         } else {
             HotelLogger.getLogger().log("Failed to remove worker: No worker selected");
             JOptionPane.showMessageDialog(frame, "Please select a worker to remove.", "Error", JOptionPane.ERROR_MESSAGE);

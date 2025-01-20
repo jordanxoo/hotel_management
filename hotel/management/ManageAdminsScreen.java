@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,6 +121,28 @@ public class ManageAdminsScreen {
             admins.remove(selectedAdmin);
             adminListModel.remove(selectedIndex);
             HotelLogger.getLogger().log("Admin removed: " + selectedAdmin.getFirstName() + " " + selectedAdmin.getLastName());
+
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter("admins_temp.txt"))) {
+                for (Person admin : admins) {
+                    if (admin instanceof Admin) {
+                        Admin a = (Admin) admin;
+                        writer.write(a.getFirstName() + " " + a.getLastName() + " " + a.getAge() + " " + a.getID() + " " + a.getPassword());
+                        writer.newLine();
+                    }
+                }
+            } catch (IOException e) {
+                HotelLogger.getLogger().log("Failed to update admins file: " + e.getMessage());
+                JOptionPane.showMessageDialog(frame, "Failed to update admins file.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+            File originalFile = new File("admins.txt");
+            File tempFile = new File("admins_temp.txt");
+            if (originalFile.delete()) {
+                tempFile.renameTo(originalFile);
+            } else {
+                HotelLogger.getLogger().log("Failed to delete original admins file.");
+                JOptionPane.showMessageDialog(frame, "Failed to delete original admins file.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
         } else {
             HotelLogger.getLogger().log("Failed to remove admin: No admin selected");
             JOptionPane.showMessageDialog(frame, "Please select an admin to remove.", "Error", JOptionPane.ERROR_MESSAGE);
