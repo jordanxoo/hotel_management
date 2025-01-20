@@ -22,7 +22,7 @@ public class MainMenu {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                ImageIcon imageIcon = new ImageIcon("fortnite.jpg");
+                ImageIcon imageIcon = new ImageIcon("areo2.jpg");
                 Image image = imageIcon.getImage();
                 g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
             }

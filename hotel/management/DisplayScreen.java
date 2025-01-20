@@ -86,7 +86,7 @@ public class DisplayScreen {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                ImageIcon imageIcon = new ImageIcon("hotel_login.jpg");
+                ImageIcon imageIcon = new ImageIcon("areo1.jpg");
                 Image image = imageIcon.getImage();
                 g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
             }
