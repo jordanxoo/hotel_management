@@ -67,10 +67,6 @@ public class RoomPanel extends JPanel {
                     roomButton.setEnabled(true); // Enable button for available rooms
                 }
 
-                //FIX ROOM COLORS AFTER OPENING CALENDAR
-                roomButton.setOpaque(true);
-                roomButton.setContentAreaFilled(true);
-
             }
         }
     }

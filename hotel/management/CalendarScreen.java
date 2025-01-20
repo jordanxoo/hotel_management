@@ -30,7 +30,8 @@ public class CalendarScreen {
 
     void Calendar_func() {
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+
+//            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             e.printStackTrace();
             HotelLogger.getLogger().log("Failed to set look and feel: " + e.getMessage());
