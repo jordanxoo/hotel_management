@@ -22,6 +22,7 @@ public class CalendarScreen {
     private int realDay, realMonth, realYear;
     private int numDays, startOfMonth;
     private Consumer<Date> dateSelectionListener;
+    private int selectedDay = -1;
 
     public CalendarScreen() {
         HotelLogger.getLogger().log("Initializing CalendarScreen");
@@ -30,8 +31,7 @@ public class CalendarScreen {
 
     void Calendar_func() {
         try {
-
-//            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            // UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             e.printStackTrace();
             HotelLogger.getLogger().log("Failed to set look and feel: " + e.getMessage());
@@ -156,11 +156,13 @@ public class CalendarScreen {
                 if (row >= 0 && col >= 0) {
                     Object value = tableCalendar.getValueAt(row, col);
                     if (value != null) {
-                        GregorianCalendar cal = new GregorianCalendar(currentYear, currentMonth, (int) value);
+                        selectedDay = (int) value;
+                        GregorianCalendar cal = new GregorianCalendar(currentYear, currentMonth, selectedDay);
                         if (dateSelectionListener != null) {
                             dateSelectionListener.accept(cal.getTime());
                         }
                         HotelLogger.getLogger().log("Date selected: " + cal.getTime());
+                        refreshCalendar(currentMonth, currentYear);
                         frameMain.dispose();
                     }
                 }
@@ -194,6 +196,11 @@ public class CalendarScreen {
                         c.setBackground(Color.BLUE);
                     } else {
                         c.setBackground(Color.WHITE);
+                    }
+                    if (Integer.parseInt(value.toString()) == selectedDay) {
+                        c.setForeground(Color.RED);
+                    } else {
+                        c.setForeground(Color.BLACK);
                     }
                 }
                 return c;

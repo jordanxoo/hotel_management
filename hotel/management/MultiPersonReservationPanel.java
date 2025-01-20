@@ -245,7 +245,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
             gbc.gridy = 4;
             add(genderLabel, gbc);
 
-            genderComboBox = new JComboBox<>(new String[]{"Male", "Female", "Other"});
+            genderComboBox = new JComboBox<>(new String[]{"Male", "Female"});
             gbc.gridx = 1;
             add(genderComboBox, gbc);
         }

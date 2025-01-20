@@ -81,7 +81,7 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.EAST;
         add(genderLabel, gbc);
 
-        genderComboBox = new JComboBox<>(new String[]{"Male", "Female", "Other"});
+        genderComboBox = new JComboBox<>(new String[]{"Male", "Female"});
         gbc.gridx = 1;
         gbc.gridy = 3;
         gbc.anchor = GridBagConstraints.WEST;
