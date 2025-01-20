@@ -260,7 +260,6 @@ public class DisplayScreen {
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
 
-        JButton calendarButton = new JButton("Open Calendar");
         JButton roomPanelButton = new JButton("Room Panel");
         JButton makeReservationButton = new JButton("Make Reservation");
         JButton groupReservationButton = new JButton("Make Group Reservation");
@@ -273,7 +272,6 @@ public class DisplayScreen {
         JButton logoutButton = new JButton("Logout");
 
         Dimension buttonSize = new Dimension(200, 50);
-        calendarButton.setPreferredSize(buttonSize);
         roomPanelButton.setPreferredSize(buttonSize);
         makeReservationButton.setPreferredSize(buttonSize);
         groupReservationButton.setPreferredSize(buttonSize);
@@ -284,8 +282,6 @@ public class DisplayScreen {
         invoiceButton.setPreferredSize(buttonSize);
         logoutButton.setPreferredSize(buttonSize);
 
-        actionPanel.add(calendarButton, gbc);
-        gbc.gridy++;
         actionPanel.add(roomPanelButton, gbc);
         gbc.gridy++;
         actionPanel.add(makeReservationButton, gbc);
@@ -350,13 +346,6 @@ public class DisplayScreen {
             @Override
             public void actionPerformed(ActionEvent e) {
                 openGroupReservationDialog();
-            }
-        });
-
-        calendarButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                new CalendarScreen();
             }
         });
 
