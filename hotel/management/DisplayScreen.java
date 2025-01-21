@@ -151,8 +151,9 @@ public class DisplayScreen {
             }
         });
 
-        gbc.gridx = 1;
+        gbc.gridx = 0;
         gbc.gridy = 2;
+        gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         backgroundPanel.add(loginButton, gbc);
 
@@ -178,7 +179,6 @@ public class DisplayScreen {
 
         JLabel messageLabel = new JLabel();
         messageLabel.setForeground(Color.RED);
-        gbc.gridx = 1;
         gbc.gridy = 4;
         backgroundPanel.add(messageLabel, gbc);
 
