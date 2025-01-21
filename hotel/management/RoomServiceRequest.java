@@ -18,7 +18,6 @@ public class RoomServiceRequest {
     }
 
 
-    // Second constructor for invoice generation
     public RoomServiceRequest(String requestType, Double requestPrice){
         this.requestType = requestType;
         this.requestPrice = requestPrice;

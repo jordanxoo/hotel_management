@@ -29,7 +29,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Row 0 - Room Type
         JLabel roomTypeLabel = new JLabel("Room Type:");
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -46,7 +45,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.gridx = 1;
         add(roomTypeComboBox, gbc);
 
-        // Row 1 - Room Number
         JLabel roomNumberLabel = new JLabel("Room Number:");
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -57,7 +55,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.gridx = 1;
         add(roomNumberComboBox, gbc);
 
-        // Row 2 - Arrival Date
         JLabel arrivalDateLabel = new JLabel("Arrival Date (yyyy-MM-dd):");
         gbc.gridx = 0;
         gbc.gridy = 2;
@@ -67,7 +64,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.gridx = 1;
         add(arrivalDateField, gbc);
 
-        // Row 3 - Departure Date
         JLabel departureDateLabel = new JLabel("Departure Date (yyyy-MM-dd):");
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -77,13 +73,11 @@ public class MultiPersonReservationPanel extends MakeReservation {
         gbc.gridx = 1;
         add(departureDateField, gbc);
 
-        // Add listeners to date fields to trigger room population
         arrivalDateField.addActionListener(e -> populateRoomNumbers());
         departureDateField.addActionListener(e -> populateRoomNumbers());
 
         updateGuestFields();
 
-        // Row 4 - Reserve Button
         JButton reserveButton = new JButton("Reserve for Group");
         gbc.gridx = 0;
         gbc.gridy = 10;
@@ -96,7 +90,6 @@ public class MultiPersonReservationPanel extends MakeReservation {
             makeGroupReservation();
         });
 
-        // Set default room type and populate room numbers initially
         roomTypeComboBox.setSelectedItem("Double");
         populateRoomNumbers();
     }
@@ -149,7 +142,7 @@ public class MultiPersonReservationPanel extends MakeReservation {
     private void makeGroupReservation() {
         try {
             List<Guest> guests = new ArrayList<>();
-            String reservationID = UUID.randomUUID().toString(); // Generate a single reservation ID for all guests
+            String reservationID = UUID.randomUUID().toString();
             Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(arrivalDateField.getText());
             Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(departureDateField.getText());
 
@@ -160,21 +153,18 @@ public class MultiPersonReservationPanel extends MakeReservation {
                 String gender = (String) guestPanel.getGenderComboBox().getSelectedItem();
                 String peselNumber = guestPanel.getPeselField().getText();
 
-                // Validate inputs
                 validateInputs(firstName, lastName, age, peselNumber);
                 validateDates(arrivalDate, departureDate);
 
                 guests.add(new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber));
             }
 
-            // Create and save the reservation for each guest
             int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
             for (Guest guest : guests) {
                 saveReservation(roomNumber, guest);
             }
 
             HotelLogger.getLogger().log("Group reservation completed successfully for room " + roomNumber + " with ID: " + reservationID);
-            // Show a single notification after all reservations are made
             JOptionPane.showMessageDialog(this, "Reservation created successfully for all guests!");
         } catch (NumberFormatException e) {
             HotelLogger.getLogger().log("Error in group reservation: " + e.getMessage());

@@ -25,7 +25,7 @@ public class MakeReservationPanel extends MakeReservation {
     }
 
     public MakeReservationPanel() {
-        this(null); // Default constructor calls the main constructor with null room number
+        this(null);
     }
 
     private void initializeUI() {
@@ -35,7 +35,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Row 0 - First Name
         JLabel nameLabel = new JLabel("First Name:");
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -48,7 +47,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(nameField, gbc);
 
-        // Row 1 - Last Name
         JLabel surnameLabel = new JLabel("Last Name:");
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -61,7 +59,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(surnameField, gbc);
 
-        // Row 2 - Age
         JLabel ageLabel = new JLabel("Age:");
         gbc.gridx = 0;
         gbc.gridy = 2;
@@ -74,7 +71,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(ageField, gbc);
 
-        // Row 3 - Gender
         JLabel genderLabel = new JLabel("Gender:");
         gbc.gridx = 0;
         gbc.gridy = 3;
@@ -87,7 +83,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(genderComboBox, gbc);
 
-        // Row 4 - Arrival Date
         JLabel arrivalDateLabel = new JLabel("Arrival Date (yyyy-MM-dd):");
         gbc.gridx = 0;
         gbc.gridy = 4;
@@ -110,7 +105,6 @@ public class MakeReservationPanel extends MakeReservation {
             openCalendar(arrivalDateField);
         });
 
-        // Row 5 - Departure Date
         JLabel departureDateLabel = new JLabel("Departure Date (yyyy-MM-dd):");
         gbc.gridx = 0;
         gbc.gridy = 5;
@@ -133,11 +127,9 @@ public class MakeReservationPanel extends MakeReservation {
             openCalendar(departureDateField);
         });
 
-        // Add listeners to date fields to trigger room population
         arrivalDateField.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
         departureDateField.addActionListener(e -> populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber));
 
-        // Row 6 - PESEL Number
         JLabel peselLabel = new JLabel("PESEL Number:");
         gbc.gridx = 0;
         gbc.gridy = 6;
@@ -150,7 +142,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(peselField, gbc);
 
-        // Row 7 - Room Type
         JLabel roomTypeLabel = new JLabel("Room Type:");
         gbc.gridx = 0;
         gbc.gridy = 7;
@@ -168,7 +159,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(roomTypeComboBox, gbc);
 
-        // Row 8 - Room Number
         JLabel roomNumberLabel = new JLabel("Room Number:");
         gbc.gridx = 0;
         gbc.gridy = 8;
@@ -181,7 +171,6 @@ public class MakeReservationPanel extends MakeReservation {
         gbc.anchor = GridBagConstraints.WEST;
         add(roomNumberComboBox, gbc);
 
-        // Row 9 - Make Reservation Button
         JButton makeReservationButton = new JButton("Make Reservation");
         gbc.gridx = 0;
         gbc.gridy = 9;
@@ -199,7 +188,6 @@ public class MakeReservationPanel extends MakeReservation {
             }
         });
 
-        // Set default room type and populate room numbers initially
         roomTypeComboBox.setSelectedItem("Single");
         populateRoomNumbers(roomNumberComboBox, roomTypeComboBox, arrivalDateField, departureDateField, selectedRoomNumber);
     }

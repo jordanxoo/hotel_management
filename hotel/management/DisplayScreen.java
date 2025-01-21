@@ -1,4 +1,3 @@
-// DisplayScreen.java
 package hotel.management;
 
 import javax.swing.*;
@@ -435,7 +434,7 @@ public class DisplayScreen {
 
 
     private void openMakeReservationDialog() {
-        JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", false); // Set modal to false
+        JDialog reservationDialog = new JDialog((Frame) null, "Make Reservation", false);
         reservationDialog.setSize(1200, 900);
         reservationDialog.setLocationRelativeTo(null);
 

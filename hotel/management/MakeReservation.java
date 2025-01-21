@@ -77,7 +77,7 @@ public abstract class MakeReservation extends JPanel {
         String departureDateText = departureDateField.getText();
 
         if (arrivalDateText.isEmpty() || departureDateText.isEmpty()) {
-            return; // Do not attempt to parse dates if fields are empty
+            return;
         }
 
         try {
@@ -110,11 +110,9 @@ public abstract class MakeReservation extends JPanel {
             int roomNumber = (Integer) roomNumberComboBox.getSelectedItem();
             String reservationID = UUID.randomUUID().toString();
 
-            // Validate inputs
             validateInputs(firstName, lastName, age, peselNumber);
             validateDates(arrivalDate, departureDate);
 
-            // Create and save the reservation
             Guest guest = new Guest(firstName, lastName, age, reservationID, gender, arrivalDate, departureDate, peselNumber);
             saveReservation(roomNumber, guest);
             HotelLogger.getLogger().log("Reservation created successfully for " + firstName + " " + lastName + " with ID: " + reservationID);
@@ -149,11 +147,9 @@ public abstract class MakeReservation extends JPanel {
                     int currentRoomNumber = Integer.parseInt(parts[0]);
                     String currentRoomType = getRoomType(currentRoomNumber);
 
-                    // Check if the current room is free for the new dates
                     if (Room.isRoomFreeOnDate(currentRoomNumber, newArrivalDate, newDepartureDate)) {
                         newRoomNumber = currentRoomNumber;
                     } else {
-                        // Find a new room
                         List<Integer> availableRooms = getAvailableRooms(newArrivalDate, newDepartureDate, newRoomType);
                         if (!availableRooms.isEmpty()) {
                             newRoomNumber = availableRooms.get(0);
@@ -218,7 +214,7 @@ public abstract class MakeReservation extends JPanel {
         } else if (roomNumber >= 21 && roomNumber <= 30) {
             return 300.0;
         }
-        return 0.0; // Unknown room type
+        return 0.0;
     }
 
     public boolean confirmReservationRemoval(String reservationID) {
@@ -323,7 +319,6 @@ public abstract class MakeReservation extends JPanel {
             return;
         }
 
-        // Read room service requests
         try (BufferedReader reader = new BufferedReader(new FileReader(roomServiceFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -344,7 +339,6 @@ public abstract class MakeReservation extends JPanel {
             e.printStackTrace();
         }
 
-        // Generate the invoice
         if (reservationFound) {
             InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
             invoiceGenerator.generateInvoice(reservationID, guestName, roomNumber, totalCost, roomType, duration, roomPrice, roomServiceRequests);

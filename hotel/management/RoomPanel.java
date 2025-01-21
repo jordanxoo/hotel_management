@@ -1,4 +1,3 @@
-// RoomPanel.java
 package hotel.management;
 
 import javax.swing.*;
@@ -15,7 +14,7 @@ import java.util.List;
 public class RoomPanel extends JPanel {
     private List<Room> rooms;
     private int floorNumber;
-    private Map<Integer, JButton> roomButtons; // Map room numbers to buttons for easy access
+    private Map<Integer, JButton> roomButtons;
 
     public RoomPanel(int floorNumber) {
         HotelLogger.getLogger().log("Initializing Room Panel for floor " + floorNumber);
@@ -56,15 +55,15 @@ public class RoomPanel extends JPanel {
 
                 if (isOccupiedToday) {
                     roomButton.setBackground(Color.RED);
-                    roomButton.setEnabled(false); // Disable button for reserved rooms
-                    roomButton.setToolTipText(getGuestInfo(roomNumber)); // Set tooltip with guest info
+                    roomButton.setEnabled(false);
+                    roomButton.setToolTipText(getGuestInfo(roomNumber));
                 } else if (notifyRoomsToBeEmptied.contains(roomNumber)) {
                     roomButton.setBackground(Color.BLACK);
-                    roomButton.setEnabled(true); // Enable button for rooms to be emptied today
-                    addRemoveReservationListener(roomButton, roomNumber); // Add listener for removing reservation
+                    roomButton.setEnabled(true);
+                    addRemoveReservationListener(roomButton, roomNumber);
                 } else {
                     roomButton.setBackground(Color.GREEN);
-                    roomButton.setEnabled(true); // Enable button for available rooms
+                    roomButton.setEnabled(true);
                 }
 
             }
@@ -89,18 +88,15 @@ public class RoomPanel extends JPanel {
             JButton roomButton = new JButton("Room " + room.getRoomNumber());
             roomButton.setToolTipText(room.getDescription() + " | Price: $" + room.getPrice());
 
-            // Add action listener for reservation handling
             roomButton.addActionListener(e -> {
                 HotelLogger.getLogger().log("Room " + room.getRoomNumber() + " selected for reservation");
                 openMakeReservationPanel(room.getRoomNumber());
             });
 
-            // Add room button to the panel and store it in the roomButtons map
             add(roomButton);
             roomButtons.put(room.getRoomNumber(), roomButton);
         }
 
-        // Check for rooms that should be emptied today
         checkRoomsForToday();
     }
 
@@ -191,7 +187,7 @@ public class RoomPanel extends JPanel {
     private void addRemoveReservationListener(JButton roomButton, int roomNumber) {
         for (MouseListener listener : roomButton.getMouseListeners()) {
             if (listener instanceof RemoveReservationListener) {
-                return; // Listener already added
+                return;
             }
         }
         roomButton.addMouseListener(new RemoveReservationListener(roomNumber));
@@ -248,7 +244,6 @@ public class RoomPanel extends JPanel {
             HotelLogger.getLogger().log("Successfully removed reservation for room " + roomNumber);
         }
 
-        // Update room colors after removing the reservation
         checkRoomsForToday();
     }
 }

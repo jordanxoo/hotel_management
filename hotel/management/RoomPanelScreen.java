@@ -19,11 +19,9 @@ public class RoomPanelScreen extends JPanel {
         HotelLogger.getLogger().log("Initializing Room Panel Screen");
         setLayout(new BorderLayout());
 
-        // Initialize RoomPanel for the first floor
         roomPanel = new RoomPanel(currentFloor);
         add(roomPanel, BorderLayout.CENTER);
 
-        // Floor selection panel
         JPanel floorPanel = new JPanel();
         JButton floor1Button = new JButton("Floor 1");
         JButton floor2Button = new JButton("Floor 2");
@@ -48,13 +46,11 @@ public class RoomPanelScreen extends JPanel {
 
         add(floorPanel, BorderLayout.SOUTH);
 
-        // Update room colors based on reservations at the start
         updateRoomColors();
     }
 
     private void updateRoomColors() {
         HotelLogger.getLogger().log("Updating room colors for floor " + currentFloor);
-        // Read room numbers from reservations file
         Set<Integer> occupiedRooms = new HashSet<>();
         Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -78,7 +74,6 @@ public class RoomPanelScreen extends JPanel {
             e.printStackTrace();
         }
 
-        // Update the room colors on the current floor
         roomPanel.updateRoomColors(occupiedRooms, notifyRoomsToBeEmptied);
     }
 
@@ -86,12 +81,10 @@ public class RoomPanelScreen extends JPanel {
         HotelLogger.getLogger().log("Switching from floor " + currentFloor + " to floor " + floorNumber);
         currentFloor = floorNumber;
 
-        // Remove the old room panel and add the new one
         remove(roomPanel);
         roomPanel = new RoomPanel(currentFloor);
         add(roomPanel, BorderLayout.CENTER);
 
-        // Update colors for rooms on the new floor
         updateRoomColors();
 
         revalidate();

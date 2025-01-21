@@ -21,7 +21,6 @@ public class RoomService {
     }
 
     public void updateServiceRequestStatus(int roomNumber, String requestType, String newStatus) {
-        // Remove redundant logging here since RoomServiceRequestPanel already logs this
         for (RoomServiceRequest request : serviceRequests) {
             if (request.getRoomNumber() == roomNumber && request.getRequestType().equals(requestType)) {
                 request.setStatus(newStatus);
