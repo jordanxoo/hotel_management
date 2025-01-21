@@ -37,8 +37,21 @@ public class ViewReservationsPanel extends JPanel {
 
         table.addMouseListener(new MouseAdapter() {
             @Override
+            public void mousePressed(MouseEvent e) {
+                if (e.isPopupTrigger() || (e.getButton() == MouseEvent.BUTTON1 && e.isControlDown())) {
+                    showPopup(e);
+                }
+            }
+
+            @Override
             public void mouseReleased(MouseEvent e) {
-                if (e.isPopupTrigger() && table.getSelectedRow() != -1) {
+                if (e.isPopupTrigger() || (e.getButton() == MouseEvent.BUTTON1 && e.isControlDown())) {
+                    showPopup(e);
+                }
+            }
+
+            private void showPopup(MouseEvent e) {
+                if (table.getSelectedRow() != -1) {
                     JPopupMenu popupMenu = new JPopupMenu();
                     JMenuItem copyItem = new JMenuItem("Copy Reservation ID");
                     copyItem.addActionListener(new ActionListener() {
