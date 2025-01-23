@@ -4,10 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.List;
 
 public class ManageAdminsScreen {
@@ -45,107 +42,72 @@ public class ManageAdminsScreen {
         buttonPanel.add(removeButton);
         panel.add(buttonPanel, BorderLayout.SOUTH);
 
-        addButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                HotelLogger.getLogger().log("Add Admin button clicked");
-                addAdmin();
-            }
-        });
-
-        removeButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                HotelLogger.getLogger().log("Remove Admin button clicked");
-                removeAdmin();
-            }
-        });
+        addButton.addActionListener(e -> showAddAdminDialog());
+        removeButton.addActionListener(e -> removeSelectedAdmin());
 
         frame.setVisible(true);
     }
 
-    private void addAdmin() {
-        JTextField firstNameField = new JTextField(10);
-        JTextField lastNameField = new JTextField(10);
-        JTextField ageField = new JTextField(5);
-        JTextField passwordField = new JTextField(10);
-        JTextField adminIDField = new JTextField(5);
+    private void showAddAdminDialog() {
+        JTextField firstNameField = new JTextField();
+        JTextField lastNameField = new JTextField();
+        JTextField ageField = new JTextField();
+        JTextField idField = new JTextField();
+        JTextField passwordField = new JTextField();
 
-        JPanel inputPanel = new JPanel();
-        inputPanel.add(new JLabel("First Name:"));
-        inputPanel.add(firstNameField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Last Name:"));
-        inputPanel.add(lastNameField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Age:"));
-        inputPanel.add(ageField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Password:"));
-        inputPanel.add(passwordField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Admin ID:"));
-        inputPanel.add(adminIDField);
+        Object[] message = {
+            "First Name:", firstNameField,
+            "Last Name:", lastNameField,
+            "Age:", ageField,
+            "ID:", idField,
+            "Password:", passwordField
+        };
 
-        int result = JOptionPane.showConfirmDialog(frame, inputPanel, "Add Admin", JOptionPane.OK_CANCEL_OPTION);
-        if (result == JOptionPane.OK_OPTION) {
+        int option = JOptionPane.showConfirmDialog(frame, message, "Add Admin", JOptionPane.OK_CANCEL_OPTION);
+        if (option == JOptionPane.OK_OPTION) {
             try {
                 String firstName = firstNameField.getText();
                 String lastName = lastNameField.getText();
                 int age = Integer.parseInt(ageField.getText());
+                int id = Integer.parseInt(idField.getText());
                 String password = passwordField.getText();
-                int adminID = Integer.parseInt(adminIDField.getText());
 
-                Admin newAdmin = new Admin(firstName, lastName, age, password, adminID);
+                Admin newAdmin = new Admin(firstName, lastName, age, password, id);
                 admins.add(newAdmin);
                 adminListModel.addElement(newAdmin);
-                HotelLogger.getLogger().log("New admin added: " + firstName + " " + lastName + " (ID: " + adminID + ")");
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter("admins.txt", true))) {
-                    writer.write(firstName + " " + lastName + " " + age + " " + adminID + " " + password);
-                    writer.newLine();
-                } catch (IOException e) {
-                    HotelLogger.getLogger().log("Failed to save new admin to file: " + e.getMessage());
-                    JOptionPane.showMessageDialog(frame, "Failed to save new admin to file.", "Error", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException e) {
-                HotelLogger.getLogger().log("Failed to add admin: Invalid input data");
-                JOptionPane.showMessageDialog(frame, "Invalid input. Please enter valid data.", "Error", JOptionPane.ERROR_MESSAGE);
+                saveAdminsToFile();
+                HotelLogger.getLogger().log("Added new admin: " + firstName + " " + lastName);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame, "Please enter valid numbers for age and ID.", "Input Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
-    private void removeAdmin() {
-        int selectedIndex = adminList.getSelectedIndex();
-        if (selectedIndex != -1) {
-            Person selectedAdmin = adminListModel.getElementAt(selectedIndex);
-            admins.remove(selectedAdmin);
-            adminListModel.remove(selectedIndex);
-            HotelLogger.getLogger().log("Admin removed: " + selectedAdmin.getFirstName() + " " + selectedAdmin.getLastName());
+    private void removeSelectedAdmin() {
+        Person selectedAdmin = adminList.getSelectedValue();
+        if (selectedAdmin != null) {
+            int confirm = JOptionPane.showConfirmDialog(frame,
+                "Are you sure you want to remove this admin?",
+                "Confirm Removal",
+                JOptionPane.YES_NO_OPTION);
 
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter("admins_temp.txt"))) {
-                for (Person admin : admins) {
-                    if (admin instanceof Admin) {
-                        Admin a = (Admin) admin;
-                        writer.write(a.getFirstName() + " " + a.getLastName() + " " + a.getAge() + " " + a.getID() + " " + a.getPassword());
-                        writer.newLine();
-                    }
-                }
-            } catch (IOException e) {
-                HotelLogger.getLogger().log("Failed to update admins file: " + e.getMessage());
-                JOptionPane.showMessageDialog(frame, "Failed to update admins file.", "Error", JOptionPane.ERROR_MESSAGE);
+            if (confirm == JOptionPane.YES_OPTION) {
+                admins.remove(selectedAdmin);
+                adminListModel.removeElement(selectedAdmin);
+                saveAdminsToFile();
+                HotelLogger.getLogger().log("Removed admin: " + selectedAdmin);
             }
+        }
+    }
 
-            File originalFile = new File("admins.txt");
-            File tempFile = new File("admins_temp.txt");
-            if (originalFile.delete()) {
-                tempFile.renameTo(originalFile);
-            } else {
-                HotelLogger.getLogger().log("Failed to delete original admins file.");
-                JOptionPane.showMessageDialog(frame, "Failed to delete original admins file.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } else {
-            HotelLogger.getLogger().log("Failed to remove admin: No admin selected");
-            JOptionPane.showMessageDialog(frame, "Please select an admin to remove.", "Error", JOptionPane.ERROR_MESSAGE);
+    private void saveAdminsToFile() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("admins.ser"))) {
+            oos.writeObject(admins);
+            HotelLogger.getLogger().log("Admins saved successfully");
+        } catch (IOException e) {
+            HotelLogger.getLogger().log("Error saving admins: " + e.getMessage());
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(frame, "Error saving admins.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

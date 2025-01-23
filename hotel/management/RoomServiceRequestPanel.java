@@ -182,14 +182,6 @@ public class RoomServiceRequestPanel extends JPanel {
 
     private void saveServiceRequestsToFile() {
         List<RoomServiceRequest> requests = roomService.getServiceRequests();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("service_requests.txt", true))) {
-            for (RoomServiceRequest request : requests) {
-                writer.write(request.toString());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            HotelLogger.getLogger().log("Error saving service requests to file: " + e.getMessage());
-            JOptionPane.showMessageDialog(this, "Error saving service requests to file.", "File Error", JOptionPane.ERROR_MESSAGE);
-        }
+        DataManager.saveServiceRequests(requests);
     }
 }

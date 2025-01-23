@@ -1,13 +1,10 @@
 package hotel.management;
 
 import java.util.Date;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.io.Serializable;
+import java.util.List;
 
-public abstract class Room {
+public abstract class Room implements Serializable {
     protected int roomNumber;
     protected boolean isReserved;
     protected Minibar minibar;
@@ -37,24 +34,18 @@ public abstract class Room {
     public abstract double getPrice();
 
     public static boolean isRoomFreeOnDate(int roomNumber, Date arrivalDate, Date departureDate) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                int fileRoomNumber = Integer.parseInt(parts[0]);
-                Date fileArrival = dateFormat.parse(parts[4]);
-                Date fileDeparture = dateFormat.parse(parts[5]);
-
-                if (fileRoomNumber == roomNumber && (
-                        (arrivalDate.before(fileDeparture) && departureDate.after(fileArrival)) ||
-                                arrivalDate.equals(fileArrival) || departureDate.equals(fileDeparture))) {
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        for (DataManager.ReservationEntry entry : reservations) {
+            if (entry.getRoomNumber() == roomNumber) {
+                Guest guest = entry.getGuest();
+                Date fileArrival = guest.getArrivalDate();
+                Date fileDeparture = guest.getDepartureDate();
+                
+                if ((arrivalDate.before(fileDeparture) && departureDate.after(fileArrival)) ||
+                    arrivalDate.equals(fileArrival) || departureDate.equals(fileDeparture)) {
                     return false;
                 }
             }
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
         }
         return true;
     }

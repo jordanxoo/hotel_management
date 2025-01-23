@@ -4,9 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,38 +21,34 @@ public class DisplayScreen {
     public DisplayScreen(boolean isAdminLogin) {
         HotelLogger.getLogger().log("Initializing DisplayScreen with adminLogin: " + isAdminLogin);
         this.isAdminLogin = isAdminLogin;
-        workers = loadPersons("workers.txt", true);
-        admins = loadPersons("admins.txt", false);
+        workers = loadPersons("workers.ser", true);
+        admins = loadPersons("admins.ser", false);
         roomService = new RoomService(loadRooms());
         showLoginScreen();
     }
 
+    @SuppressWarnings("unchecked")
     private List<Person> loadPersons(String fileName, boolean isWorker) {
         HotelLogger.getLogger().log("Loading persons from file: " + fileName);
         List<Person> personList = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(" ");
-                if (parts.length == 5) {
-                    String firstName = parts[0];
-                    String lastName = parts[1];
-                    int age = Integer.parseInt(parts[2]);
-                    int id = Integer.parseInt(parts[3]);
-                    String password = parts[4];
-
-                    Person person;
-                    if (isWorker) {
-                        person = new Worker(firstName, lastName, age, password, id);
-                    } else {
-                        person = new Admin(firstName, lastName, age, password, id);
-                    }
-                    personList.add(person);
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(fileName))) {
+            personList = (List<Person>) ois.readObject();
+        } catch (FileNotFoundException e) {
+            HotelLogger.getLogger().log("File not found: " + fileName + ". Creating new list with default user.");
+            if (fileName.equals("admins.ser")) {
+                personList.add(new Admin("Admin", "Default", 30, "admin123", 1));
+                try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(fileName))) {
+                    oos.writeObject(personList);
+                    HotelLogger.getLogger().log("Created default admin account");
+                } catch (IOException ex) {
+                    HotelLogger.getLogger().log("Error creating default admin: " + ex.getMessage());
                 }
             }
-        } catch (IOException e) {
-            HotelLogger.getLogger().log("Error loading persons from file: " + fileName + " - " + e.getMessage());
-            throw new RuntimeException(e);
+            return personList;
+        } catch (IOException | ClassNotFoundException e) {
+            HotelLogger.getLogger().log("Error loading persons from " + fileName + ": " + e.getMessage());
+            e.printStackTrace();
+            return new ArrayList<>();
         }
         return personList;
     }

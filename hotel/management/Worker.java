@@ -1,6 +1,9 @@
 package hotel.management;
 
-public class Worker extends Person {
+import java.io.Serializable;
+
+public class Worker extends Person implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int workerID;
     private String password;
 

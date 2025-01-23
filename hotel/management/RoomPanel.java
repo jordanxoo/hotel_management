@@ -27,7 +27,7 @@ public class RoomPanel extends JPanel {
 
     public void updateRoomColors(Set<Integer> occupiedRooms, Set<Integer> notifyRoomsToBeEmptied) {
         Date today = new Date();
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
 
         for (Component component : getComponents()) {
             if (component instanceof JButton) {
@@ -36,21 +36,17 @@ public class RoomPanel extends JPanel {
                 int roomNumber = Integer.parseInt(roomText.replaceAll("\\D+", ""));
 
                 boolean isOccupiedToday = false;
-                try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        String[] parts = line.split(",");
-                        int fileRoomNumber = Integer.parseInt(parts[0]);
-                        Date arrivalDate = dateFormat.parse(parts[4]);
-                        Date departureDate = dateFormat.parse(parts[5]);
+                for (DataManager.ReservationEntry entry : reservations) {
+                    if (entry.getRoomNumber() == roomNumber) {
+                        Guest guest = entry.getGuest();
+                        Date arrivalDate = guest.getArrivalDate();
+                        Date departureDate = guest.getDepartureDate();
 
-                        if (fileRoomNumber == roomNumber && !today.before(arrivalDate) && !today.after(departureDate)) {
+                        if (!today.before(arrivalDate) && !today.after(departureDate)) {
                             isOccupiedToday = true;
                             break;
                         }
                     }
-                } catch (IOException | ParseException e) {
-                    e.printStackTrace();
                 }
 
                 if (isOccupiedToday) {
@@ -65,7 +61,6 @@ public class RoomPanel extends JPanel {
                     roomButton.setBackground(Color.GREEN);
                     roomButton.setEnabled(true);
                 }
-
             }
         }
     }
@@ -106,21 +101,24 @@ public class RoomPanel extends JPanel {
         Set<Integer> occupiedRooms = new HashSet<>();
         Set<Integer> notifyRoomsToBeEmptied = new HashSet<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                int roomNumber = Integer.parseInt(parts[0]);
-                Date departureDate = dateFormat.parse(parts[5]);
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        try {
+            String todayStr = dateFormat.format(today);
+            Date todayDate = dateFormat.parse(todayStr);
 
-                if (departureDate.equals(dateFormat.parse(dateFormat.format(today)))) {
+            for (DataManager.ReservationEntry entry : reservations) {
+                int roomNumber = entry.getRoomNumber();
+                Guest guest = entry.getGuest();
+                Date departureDate = guest.getDepartureDate();
+
+                if (departureDate.equals(todayDate)) {
                     System.out.println("Room " + roomNumber + " should be emptied today.");
                     notifyRoomsToBeEmptied.add(roomNumber);
                 } else if (!today.before(departureDate)) {
                     occupiedRooms.add(roomNumber);
                 }
             }
-        } catch (IOException | ParseException e) {
+        } catch (ParseException e) {
             e.printStackTrace();
         }
 
@@ -129,29 +127,25 @@ public class RoomPanel extends JPanel {
 
     private String getGuestInfo(int roomNumber) {
         StringBuilder guestInfo = new StringBuilder("<html>");
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         Date today = new Date();
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                Date arrivalDate = dateFormat.parse(parts[4]);
-                Date departureDate = dateFormat.parse(parts[5]);
-                int fileRoomNumber = Integer.parseInt(parts[0]);
-                if (fileRoomNumber == roomNumber && !today.before(arrivalDate) && !today.after(departureDate)) {
-                    guestInfo.append("<b>Name:</b> ").append(parts[2]).append("<br>");
-                    guestInfo.append("<b>Surname:</b> ").append(parts[3]).append("<br>");
-                    guestInfo.append("<b>Reservation ID:</b> ").append(parts[1]).append("<br>");
-                    guestInfo.append("<b>Arrival Date:</b> ").append(parts[4]).append("<br>");
-                    guestInfo.append("<b>Departure Date:</b> ").append(parts[5]).append("<br>");
-                    guestInfo.append("<b>PESEL Number:</b> ").append(parts[7]).append("<br>");
-                    guestInfo.append("<b>Gender:</b> ").append(parts[6]).append("<br><br>");
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        
+        for (DataManager.ReservationEntry entry : reservations) {
+            if (entry.getRoomNumber() == roomNumber) {
+                Guest guest = entry.getGuest();
+                Date arrivalDate = guest.getArrivalDate();
+                Date departureDate = guest.getDepartureDate();
+                
+                if (!today.before(arrivalDate) && !today.after(departureDate)) {
+                    guestInfo.append("<b>Name:</b> ").append(guest.getFirstName()).append("<br>");
+                    guestInfo.append("<b>Surname:</b> ").append(guest.getLastName()).append("<br>");
+                    guestInfo.append("<b>Reservation ID:</b> ").append(guest.getReservationID()).append("<br>");
+                    guestInfo.append("<b>Arrival Date:</b> ").append(guest.getArrivalDateString()).append("<br>");
+                    guestInfo.append("<b>Departure Date:</b> ").append(guest.getDepartureDateString()).append("<br>");
+                    guestInfo.append("<b>PESEL Number:</b> ").append(guest.getPeselNumber()).append("<br>");
+                    guestInfo.append("<b>Gender:</b> ").append(guest.getGender()).append("<br><br>");
                 }
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
         }
 
         guestInfo.append("</html>");
@@ -213,36 +207,17 @@ public class RoomPanel extends JPanel {
 
     private void removeReservation(int roomNumber) {
         HotelLogger.getLogger().log("Attempting to remove reservation for room " + roomNumber);
-        File inputFile = new File("reservations.txt");
-        File tempFile = new File("reservations_temp.txt");
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        List<DataManager.ReservationEntry> updatedReservations = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
-             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                int fileRoomNumber = Integer.parseInt(parts[0]);
-                if (fileRoomNumber != roomNumber) {
-                    writer.write(line);
-                    writer.newLine();
-                }
+        for (DataManager.ReservationEntry entry : reservations) {
+            if (entry.getRoomNumber() != roomNumber) {
+                updatedReservations.add(entry);
             }
-        } catch (IOException e) {
-            HotelLogger.getLogger().log("Error removing reservation: " + e.getMessage());
-            e.printStackTrace();
         }
 
-        if (!inputFile.delete()) {
-            HotelLogger.getLogger().log("Could not delete reservation file");
-            System.out.println("Could not delete file");
-            return;
-        }
-        if (!tempFile.renameTo(inputFile)) {
-            HotelLogger.getLogger().log("Could not rename temporary reservation file");
-            System.out.println("Could not rename file");
-        } else {
-            HotelLogger.getLogger().log("Successfully removed reservation for room " + roomNumber);
-        }
+        DataManager.saveReservations(updatedReservations);
+        HotelLogger.getLogger().log("Successfully removed reservation for room " + roomNumber);
 
         checkRoomsForToday();
     }

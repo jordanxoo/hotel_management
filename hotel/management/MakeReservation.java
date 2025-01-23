@@ -58,16 +58,7 @@ public abstract class MakeReservation extends JPanel {
     }
 
     protected void saveReservation(int roomNumber, Guest guest) {
-        HotelLogger.getLogger().log("Saving reservation for guest: " + guest.getFirstName() + " " + guest.getLastName() + " in room: " + roomNumber);
-        try (FileWriter writer = new FileWriter("reservations.txt", true)) {
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            writer.write(roomNumber + "," + guest.getReservationID() + "," + guest.getFirstName() + "," + guest.getLastName() + ","
-                    + dateFormat.format(guest.getArrivalDate()) + ","
-                    + dateFormat.format(guest.getDepartureDate()) + "," + guest.getGender() + "," + guest.getPeselNumber() + "\n");
-        } catch (IOException e) {
-            HotelLogger.getLogger().log("Error saving reservation: " + e.getMessage());
-            e.printStackTrace();
-        }
+        DataManager.saveReservation(roomNumber, guest);
     }
 
     protected void populateRoomNumbers(JComboBox<Integer> roomNumberComboBox, JComboBox<String> roomTypeComboBox, JTextField arrivalDateField, JTextField departureDateField, Integer selectedRoomNumber) {
@@ -130,55 +121,42 @@ public abstract class MakeReservation extends JPanel {
     }
     public void changeReservation(String reservationID, Date newArrivalDate, Date newDepartureDate, String newRoomType) {
         HotelLogger.getLogger().log("Attempting to change reservation: " + reservationID);
-        File inputFile = new File("reservations.txt");
-        File tempFile = new File("reservations_temp.txt");
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        List<DataManager.ReservationEntry> updatedReservations = new ArrayList<>();
         boolean reservationFound = false;
         boolean roomChanged = false;
         int newRoomNumber = -1;
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
-             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile))) {
+        for (DataManager.ReservationEntry entry : reservations) {
+            Guest guest = entry.getGuest();
+            if (guest.getReservationID().equals(reservationID)) {
+                reservationFound = true;
+                int currentRoomNumber = entry.getRoomNumber();
 
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts[1].equals(reservationID)) {
-                    reservationFound = true;
-                    int currentRoomNumber = Integer.parseInt(parts[0]);
-                    String currentRoomType = getRoomType(currentRoomNumber);
-
-                    if (Room.isRoomFreeOnDate(currentRoomNumber, newArrivalDate, newDepartureDate)) {
-                        newRoomNumber = currentRoomNumber;
-                    } else {
-                        List<Integer> availableRooms = getAvailableRooms(newArrivalDate, newDepartureDate, newRoomType);
-                        if (!availableRooms.isEmpty()) {
-                            newRoomNumber = availableRooms.get(0);
-                            roomChanged = true;
-                        } else {
-                            JOptionPane.showMessageDialog(this, "No free rooms available for the new period.", "Error", JOptionPane.ERROR_MESSAGE);
-                            return;
-                        }
-                    }
-
-                    parts[0] = String.valueOf(newRoomNumber);
-                    parts[4] = new SimpleDateFormat("yyyy-MM-dd").format(newArrivalDate);
-                    parts[5] = new SimpleDateFormat("yyyy-MM-dd").format(newDepartureDate);
-                    parts[6] = newRoomType;
-
-                    writer.write(String.join(",", parts));
-                    writer.newLine();
+                if (Room.isRoomFreeOnDate(currentRoomNumber, newArrivalDate, newDepartureDate)) {
+                    newRoomNumber = currentRoomNumber;
                 } else {
-                    writer.write(line);
-                    writer.newLine();
+                    List<Integer> availableRooms = getAvailableRooms(newArrivalDate, newDepartureDate, newRoomType);
+                    if (!availableRooms.isEmpty()) {
+                        newRoomNumber = availableRooms.get(0);
+                        roomChanged = true;
+                    } else {
+                        JOptionPane.showMessageDialog(this, "No free rooms available for the new period.", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                 }
+
+                guest.setArrivalDate(newArrivalDate);
+                guest.setDepartureDate(newDepartureDate);
+                updatedReservations.add(new DataManager.ReservationEntry(newRoomNumber, guest));
+            } else {
+                updatedReservations.add(entry);
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
 
-        if (inputFile.delete()) {
-            tempFile.renameTo(inputFile);
-            if (reservationFound) {
+        if (reservationFound) {
+            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DataManager.RESERVATIONS_FILE))) {
+                oos.writeObject(updatedReservations);
                 if (roomChanged) {
                     HotelLogger.getLogger().log("Reservation " + reservationID + " changed successfully with new room: " + newRoomNumber);
                     JOptionPane.showMessageDialog(this, "Reservation changed successfully! New room number: " + newRoomNumber, "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -186,12 +164,13 @@ public abstract class MakeReservation extends JPanel {
                     HotelLogger.getLogger().log("Reservation " + reservationID + " changed successfully");
                     JOptionPane.showMessageDialog(this, "Reservation changed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
                 }
-            } else {
-                HotelLogger.getLogger().log("Reservation ID not found: " + reservationID);
-                JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
+            } catch (IOException e) {
+                HotelLogger.getLogger().log("Error updating reservation: " + e.getMessage());
+                JOptionPane.showMessageDialog(this, "Failed to update reservation.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         } else {
-            JOptionPane.showMessageDialog(this, "Failed to update reservation.", "Error", JOptionPane.ERROR_MESSAGE);
+            HotelLogger.getLogger().log("Reservation ID not found: " + reservationID);
+            JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -221,23 +200,20 @@ public abstract class MakeReservation extends JPanel {
         StringBuilder reservationDetails = new StringBuilder();
         boolean reservationFound = false;
 
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts[1].equals(reservationID)) {
-                    reservationDetails.append("Room Number: ").append(parts[0]).append("\n")
-                            .append("Reservation ID: ").append(parts[1]).append("\n")
-                            .append("Guest Name: ").append(parts[2]).append(" ").append(parts[3]).append("\n")
-                            .append("Arrival Date: ").append(parts[4]).append("\n")
-                            .append("Departure Date: ").append(parts[5]).append("\n")
-                            .append("Gender: ").append(parts[6]).append("\n")
-                            .append("PESEL: ").append(parts[7]).append("\n\n");
-                    reservationFound = true;
-                }
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        for (DataManager.ReservationEntry entry : reservations) {
+            Guest guest = entry.getGuest();
+            if (guest.getReservationID().equals(reservationID)) {
+                reservationDetails.append("Room Number: ").append(entry.getRoomNumber()).append("\n")
+                        .append("Reservation ID: ").append(guest.getReservationID()).append("\n")
+                        .append("Guest Name: ").append(guest.getFirstName()).append(" ").append(guest.getLastName()).append("\n")
+                        .append("Arrival Date: ").append(guest.getArrivalDateString()).append("\n")
+                        .append("Departure Date: ").append(guest.getDepartureDateString()).append("\n")
+                        .append("Gender: ").append(guest.getGender()).append("\n")
+                        .append("PESEL: ").append(guest.getPeselNumber()).append("\n\n");
+                reservationFound = true;
+                break;
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
 
         if (reservationFound) {
@@ -251,98 +227,78 @@ public abstract class MakeReservation extends JPanel {
 
     public void removeReservation(String reservationID) {
         HotelLogger.getLogger().log("Attempting to remove reservation: " + reservationID);
-        File inputFile = new File("reservations.txt");
-        File tempFile = new File("reservations_temp.txt");
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        List<DataManager.ReservationEntry> updatedReservations = new ArrayList<>();
+        boolean reservationFound = false;
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
-             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile))) {
-
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (!parts[1].equals(reservationID)) {
-                    writer.write(line);
-                    writer.newLine();
-                }
+        for (DataManager.ReservationEntry entry : reservations) {
+            if (!entry.getGuest().getReservationID().equals(reservationID)) {
+                updatedReservations.add(entry);
+            } else {
+                reservationFound = true;
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
 
-        if (inputFile.delete()) {
-            tempFile.renameTo(inputFile);
-            HotelLogger.getLogger().log("Reservation " + reservationID + " removed successfully");
-            JOptionPane.showMessageDialog(this, "Reservation removed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+        if (reservationFound) {
+            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DataManager.RESERVATIONS_FILE))) {
+                oos.writeObject(updatedReservations);
+                HotelLogger.getLogger().log("Reservation " + reservationID + " removed successfully");
+                JOptionPane.showMessageDialog(this, "Reservation removed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            } catch (IOException e) {
+                HotelLogger.getLogger().log("Failed to remove reservation: " + e.getMessage());
+                JOptionPane.showMessageDialog(this, "Failed to remove reservation.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
         } else {
-            HotelLogger.getLogger().log("Failed to remove reservation: " + reservationID);
-            JOptionPane.showMessageDialog(this, "Failed to remove reservation.", "Error", JOptionPane.ERROR_MESSAGE);
+            HotelLogger.getLogger().log("Reservation ID not found: " + reservationID);
+            JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     public void generateInvoice(String reservationID) {
         HotelLogger.getLogger().log("Generating invoice for reservation: " + reservationID);
-        File reservationsFile = new File("reservations.txt");
         boolean reservationFound = false;
-        File roomServiceFile = new File("service_requests.txt");
         String guestName = "";
         int roomNumber = -1;
         double totalCost = -1.0;
         String roomType = "";
         long duration = -1;
         double roomPrice = -1.0;
+        double totalServicePrice = 0.0;
         List<RoomServiceRequest> roomServiceRequests = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(reservationsFile))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts[1].equals(reservationID)) {
-                    roomNumber = Integer.parseInt(parts[0]);
-                    guestName = parts[2] + " " + parts[3];
-                    Date arrivalDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[4]);
-                    Date departureDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[5]);
-                    duration = (departureDate.getTime() - arrivalDate.getTime()) / (1000 * 60 * 60 * 24);
-                    roomPrice = getRoomPrice(roomNumber);
-                    totalCost = duration * roomPrice;
-                    roomType = getRoomType(roomNumber);
-
-                    reservationFound = true;
-                    break;
-                }
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        for (DataManager.ReservationEntry entry : reservations) {
+            Guest guest = entry.getGuest();
+            if (guest.getReservationID().equals(reservationID)) {
+                roomNumber = entry.getRoomNumber();
+                guestName = guest.getFirstName() + " " + guest.getLastName();
+                Date arrivalDate = guest.getArrivalDate();
+                Date departureDate = guest.getDepartureDate();
+                duration = (departureDate.getTime() - arrivalDate.getTime()) / (1000 * 60 * 60 * 24);
+                roomPrice = getRoomPrice(roomNumber);
+                totalCost = duration * roomPrice;
+                roomType = getRoomType(roomNumber);
+                reservationFound = true;
+                break;
             }
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
         }
+
         if (!reservationFound) {
             HotelLogger.getLogger().log("Reservation ID not found for invoice generation: " + reservationID);
             JOptionPane.showMessageDialog(this, "Reservation ID not found.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(roomServiceFile))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.startsWith("RSR[")) {
-                    String[] parts = line.substring(4, line.length() - 1).split(", ");
-                    int serviceRoomNumber = Integer.parseInt(parts[0].split("=")[1]);
-                    String requestType = parts[1].split("=")[1];
-                    double requestPrice = Double.parseDouble(parts[2].split("=")[1]);
-                    String status = parts[3].split("=")[1];
-                    Date requestDate = new SimpleDateFormat("yyyy-MM-dd").parse(parts[4].split("=")[1]);
-
-                    if (serviceRoomNumber == roomNumber && status.equals("Finished")) {
-                        roomServiceRequests.add(new RoomServiceRequest(requestType, requestPrice));
-                    }
-                }
+        List<RoomServiceRequest> serviceRequests = DataManager.loadServiceRequests();
+        for (RoomServiceRequest request : serviceRequests) {
+            if (request.getRoomNumber() == roomNumber && "Finished".equals(request.getStatus())) {
+                roomServiceRequests.add(new RoomServiceRequest(request.getRequestType(), request.getPrice()));
+                totalServicePrice += request.getPrice();
             }
-        } catch (IOException | ParseException e) {
-            e.printStackTrace();
         }
 
-        if (reservationFound) {
-            InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
-            invoiceGenerator.generateInvoice(reservationID, guestName, roomNumber, totalCost, roomType, duration, roomPrice, roomServiceRequests);
-        }
+        InvoiceGenerator invoiceGenerator = new InvoiceGenerator();
+        invoiceGenerator.generateInvoice(reservationID, guestName, roomNumber, totalCost, roomType, duration, roomPrice, roomServiceRequests);
     }
 
 }

@@ -8,13 +8,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.text.ParseException;
+import java.io.*;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class ViewReservationsPanel extends JPanel {
@@ -23,7 +18,7 @@ public class ViewReservationsPanel extends JPanel {
         setLayout(new BorderLayout());
 
         String[] columnNames = {"Room Number", "Reservation ID", "First Name", "Last Name", "Arrival Date", "Departure Date", "Gender", "PESEL"};
-        Object[][] data = loadCurrentReservations("reservations.txt");
+        Object[][] data = loadCurrentReservations();
 
         DefaultTableModel model = new DefaultTableModel(data, columnNames) {
             @Override
@@ -51,53 +46,42 @@ public class ViewReservationsPanel extends JPanel {
             }
 
             private void showPopup(MouseEvent e) {
-                if (table.getSelectedRow() != -1) {
-                    JPopupMenu popupMenu = new JPopupMenu();
+                JTable source = (JTable) e.getSource();
+                int row = source.rowAtPoint(e.getPoint());
+                if (row >= 0 && row < source.getRowCount()) {
+                    source.setRowSelectionInterval(row, row);
+                    JPopupMenu popup = new JPopupMenu();
                     JMenuItem copyItem = new JMenuItem("Copy Reservation ID");
-                    copyItem.addActionListener(new ActionListener() {
-                        @Override
-                        public void actionPerformed(ActionEvent event) {
-                            int selectedRow = table.getSelectedRow();
-                            String reservationID = table.getValueAt(selectedRow, 1).toString();
-                            HotelLogger.getLogger().log("Copying reservation ID to clipboard: " + reservationID);
-                            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(reservationID), null);
-                            JOptionPane.showMessageDialog(null, "Reservation ID copied to clipboard.");
-                        }
+                    copyItem.addActionListener(event -> {
+                        String reservationId = (String) source.getValueAt(row, 1);
+                        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+                                new StringSelection(reservationId), null);
                     });
-                    popupMenu.add(copyItem);
-                    popupMenu.show(e.getComponent(), e.getX(), e.getY());
+                    popup.add(copyItem);
+                    popup.show(e.getComponent(), e.getX(), e.getY());
                 }
             }
         });
     }
 
-    private Object[][] loadCurrentReservations(String fileName) {
-        HotelLogger.getLogger().log("Loading current reservations from file: " + fileName);
-        List<Object[]> reservations = new ArrayList<>();
+    private Object[][] loadCurrentReservations() {
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        Object[][] data = new Object[reservations.size()][8];
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        Date currentDate = new Date();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length == 8) {
-                    try {
-                        Date departureDate = dateFormat.parse(parts[5]);
-                        if (departureDate.after(currentDate)) {
-                            reservations.add(parts);
-                        }
-                    } catch (ParseException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        } catch (IOException e) {
-            HotelLogger.getLogger().log("Error loading reservations: " + e.getMessage());
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Error loading reservations from file.", "File Error", JOptionPane.ERROR_MESSAGE);
+        for (int i = 0; i < reservations.size(); i++) {
+            DataManager.ReservationEntry entry = reservations.get(i);
+            Guest guest = entry.getGuest();
+            data[i][0] = entry.getRoomNumber();
+            data[i][1] = guest.getReservationID();
+            data[i][2] = guest.getFirstName();
+            data[i][3] = guest.getLastName();
+            data[i][4] = dateFormat.format(guest.getArrivalDate());
+            data[i][5] = dateFormat.format(guest.getDepartureDate());
+            data[i][6] = guest.getGender();
+            data[i][7] = guest.getPeselNumber();
         }
-        HotelLogger.getLogger().log("Loaded " + reservations.size() + " current reservations");
-        return reservations.toArray(new Object[0][]);
+
+        return data;
     }
 }

@@ -2,8 +2,10 @@ package hotel.management;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.io.Serializable;
 
-public class Guest extends Person {
+public class Guest extends Person implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String reservationID;
     private String gender;
     private Date arrivalDate;

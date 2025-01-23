@@ -102,10 +102,10 @@ public class InvoiceGenerator {
                 for (RoomServiceRequest request : roomServiceRequests) {
                     contentStream.beginText();
                     contentStream.newLineAtOffset(MARGIN, currentY);
-                    contentStream.showText(request.getRequestType() + " - " + request.getRequestPrice() + " USD");
+                    contentStream.showText(request.getRequestType() + " - " + request.getPrice() + " USD");
                     contentStream.endText();
                     currentY -= 15;
-                    totalServicePrice += request.getRequestPrice();
+                    totalServicePrice += request.getPrice();
                 }
 
                 currentY -= 20;

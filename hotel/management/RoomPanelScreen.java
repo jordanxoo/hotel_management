@@ -9,6 +9,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class RoomPanelScreen extends JPanel {
@@ -56,20 +57,23 @@ public class RoomPanelScreen extends JPanel {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         Date today = new Date();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader("reservations.txt"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                int roomNumber = Integer.parseInt(parts[0]);
-                Date departureDate = dateFormat.parse(parts[5]);
+        List<DataManager.ReservationEntry> reservations = DataManager.loadReservations();
+        try {
+            String todayStr = dateFormat.format(today);
+            Date todayDate = dateFormat.parse(todayStr);
 
-                if (dateFormat.format(departureDate).equals(dateFormat.format(today))) {
+            for (DataManager.ReservationEntry entry : reservations) {
+                int roomNumber = entry.getRoomNumber();
+                Guest guest = entry.getGuest();
+                Date departureDate = guest.getDepartureDate();
+
+                if (departureDate.equals(todayDate)) {
                     notifyRoomsToBeEmptied.add(roomNumber);
                 } else if (!today.before(departureDate)) {
                     occupiedRooms.add(roomNumber);
                 }
             }
-        } catch (IOException | ParseException e) {
+        } catch (ParseException e) {
             HotelLogger.getLogger().log("Error updating room colors: " + e.getMessage());
             e.printStackTrace();
         }

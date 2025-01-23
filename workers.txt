@@ -1,6 +1,0 @@
-John Ssasa 30 101 password123
-Jane Smith 35 102 pass456
-Michael Johnson 40 103 welcome789
-Emily Davis 28 104 qwerty123
-Robert Brown 50 105 letmein987
-a a 1 1 1

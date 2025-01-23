@@ -4,10 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.List;
 
 public class ManageWorkersScreen {
@@ -45,107 +42,72 @@ public class ManageWorkersScreen {
         buttonPanel.add(removeButton);
         panel.add(buttonPanel, BorderLayout.SOUTH);
 
-        addButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                HotelLogger.getLogger().log("Add Worker button clicked");
-                addWorker();
-            }
-        });
-
-        removeButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                HotelLogger.getLogger().log("Remove Worker button clicked");
-                removeWorker();
-            }
-        });
+        addButton.addActionListener(e -> showAddWorkerDialog());
+        removeButton.addActionListener(e -> removeSelectedWorker());
 
         frame.setVisible(true);
     }
 
-    private void addWorker() {
-        JTextField firstNameField = new JTextField(10);
-        JTextField lastNameField = new JTextField(10);
-        JTextField ageField = new JTextField(5);
-        JTextField passwordField = new JTextField(10);
-        JTextField workerIDField = new JTextField(5);
+    private void showAddWorkerDialog() {
+        JTextField firstNameField = new JTextField();
+        JTextField lastNameField = new JTextField();
+        JTextField ageField = new JTextField();
+        JTextField idField = new JTextField();
+        JTextField passwordField = new JTextField();
 
-        JPanel inputPanel = new JPanel();
-        inputPanel.add(new JLabel("First Name:"));
-        inputPanel.add(firstNameField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Last Name:"));
-        inputPanel.add(lastNameField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Age:"));
-        inputPanel.add(ageField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Password:"));
-        inputPanel.add(passwordField);
-        inputPanel.add(Box.createHorizontalStrut(15));
-        inputPanel.add(new JLabel("Worker ID:"));
-        inputPanel.add(workerIDField);
+        Object[] message = {
+            "First Name:", firstNameField,
+            "Last Name:", lastNameField,
+            "Age:", ageField,
+            "ID:", idField,
+            "Password:", passwordField
+        };
 
-        int result = JOptionPane.showConfirmDialog(frame, inputPanel, "Add Worker", JOptionPane.OK_CANCEL_OPTION);
-        if (result == JOptionPane.OK_OPTION) {
+        int option = JOptionPane.showConfirmDialog(frame, message, "Add Worker", JOptionPane.OK_CANCEL_OPTION);
+        if (option == JOptionPane.OK_OPTION) {
             try {
                 String firstName = firstNameField.getText();
                 String lastName = lastNameField.getText();
                 int age = Integer.parseInt(ageField.getText());
+                int id = Integer.parseInt(idField.getText());
                 String password = passwordField.getText();
-                int workerID = Integer.parseInt(workerIDField.getText());
 
-                Worker newWorker = new Worker(firstName, lastName, age, password, workerID);
+                Worker newWorker = new Worker(firstName, lastName, age, password, id);
                 workers.add(newWorker);
                 workerListModel.addElement(newWorker);
-                HotelLogger.getLogger().log("New worker added: " + firstName + " " + lastName + " (ID: " + workerID + ")");
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter("workers.txt", true))) {
-                    writer.write(firstName + " " + lastName + " " + age + " " + workerID + " " + password);
-                    writer.newLine();
-                } catch (IOException e) {
-                    HotelLogger.getLogger().log("Failed to save new worker to file: " + e.getMessage());
-                    JOptionPane.showMessageDialog(frame, "Failed to save new worker to file.", "Error", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException e) {
-                HotelLogger.getLogger().log("Failed to add worker: Invalid input data");
-                JOptionPane.showMessageDialog(frame, "Invalid input. Please enter valid data.", "Error", JOptionPane.ERROR_MESSAGE);
+                saveWorkersToFile();
+                HotelLogger.getLogger().log("Added new worker: " + firstName + " " + lastName);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame, "Please enter valid numbers for age and ID.", "Input Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
-    private void removeWorker() {
-        int selectedIndex = workerList.getSelectedIndex();
-        if (selectedIndex != -1) {
-            Person selectedWorker = workerListModel.getElementAt(selectedIndex);
-            workers.remove(selectedWorker);
-            workerListModel.remove(selectedIndex);
-            HotelLogger.getLogger().log("Worker removed: " + selectedWorker.getFirstName() + " " + selectedWorker.getLastName());
+    private void removeSelectedWorker() {
+        Person selectedWorker = workerList.getSelectedValue();
+        if (selectedWorker != null) {
+            int confirm = JOptionPane.showConfirmDialog(frame,
+                "Are you sure you want to remove this worker?",
+                "Confirm Removal",
+                JOptionPane.YES_NO_OPTION);
 
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter("workers_temp.txt"))) {
-                for (Person worker : workers) {
-                    if (worker instanceof Worker) {
-                        Worker w = (Worker) worker;
-                        writer.write(w.getFirstName() + " " + w.getLastName() + " " + w.getAge() + " " + w.getID() + " " + w.getPassword());
-                        writer.newLine();
-                    }
-                }
-            } catch (IOException e) {
-                HotelLogger.getLogger().log("Failed to update workers file: " + e.getMessage());
-                JOptionPane.showMessageDialog(frame, "Failed to update workers file.", "Error", JOptionPane.ERROR_MESSAGE);
+            if (confirm == JOptionPane.YES_OPTION) {
+                workers.remove(selectedWorker);
+                workerListModel.removeElement(selectedWorker);
+                saveWorkersToFile();
+                HotelLogger.getLogger().log("Removed worker: " + selectedWorker);
             }
+        }
+    }
 
-            File originalFile = new File("workers.txt");
-            File tempFile = new File("workers_temp.txt");
-            if (originalFile.delete()) {
-                tempFile.renameTo(originalFile);
-            } else {
-                HotelLogger.getLogger().log("Failed to delete original workers file.");
-                JOptionPane.showMessageDialog(frame, "Failed to delete original workers file.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } else {
-            HotelLogger.getLogger().log("Failed to remove worker: No worker selected");
-            JOptionPane.showMessageDialog(frame, "Please select a worker to remove.", "Error", JOptionPane.ERROR_MESSAGE);
+    private void saveWorkersToFile() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("workers.ser"))) {
+            oos.writeObject(workers);
+            HotelLogger.getLogger().log("Workers saved successfully");
+        } catch (IOException e) {
+            HotelLogger.getLogger().log("Error saving workers: " + e.getMessage());
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(frame, "Error saving workers.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
